@@ -658,6 +658,10 @@ isolate` on `.about__ph` keeps Safari from drawing the zoomed photo past the cor
   «Показать ещё» keeps the view where it is (2026-12-05, user: «не нужно наверх свайпать»): the list is rebuilt, and
   Chrome's scroll anchoring held the button in place, so the view followed it to the end of the longer list and the
   new rows were above; the handler puts the scroll (the screen's, or the page's on desktop) back as it was.
+  «Свернуть» folds smoothly (same day, user: «как-то плавно … сейчас пытается вверх поднять» — it dropped the rows at
+  once and glided up to «Отметьте услуги»): `foldServices()` shrinks the list's clipped height to the bottom of its
+  first rows over 380 ms while scrolling up by as much, so the button stays under the finger and the first rows slide
+  down into view; at the end of the content the button eases down instead (there is nothing left to scroll).
   Before that (2026-11-20 → 12-05): with a section open, the sections hid behind **one button** on phones (same day: first a side rail of photo
   tiles beside the panel, which the user asked for and then replaced with «кнопку открыть разделы»): the sticky bar
   is `.svc-bar__toggle` «Разделы · <current section>» with a chevron; a tap (`state.barOpen`) drops the list down

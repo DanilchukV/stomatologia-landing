@@ -1058,6 +1058,39 @@
     const gap = parseFloat(getComputedStyle($('.services__in')).rowGap) || 0;
     return $('.svc-find').getBoundingClientRect().bottom + gap - (hdr.getBoundingClientRect().bottom + 10);
   }
+  // «Свернуть»: the rows past the first ones fold away from the bottom while the view keeps the button where it was,
+  // so the first rows slide down into view (user, 2026-12-05: «плавно … сейчас пытается вверх поднять»; it used to
+  // drop the rows at once and then glide up to the list's title). Scroll anchoring is off meanwhile, or it fights
+  // the frames; the list is rebuilt folded at the end, which looks the same
+  function foldServices() {
+    const cat = catById(state.cat);
+    const hiddenActive = cat.items.some((n, k) => k >= SVC_LIMIT && state.svcOpen === n);
+    const list = $('#svc-list');
+    const box = svcScreen() ? svcOpenBox : null;
+    const scroller = box || document.documentElement;
+    const by = (d) => { if (box) box.scrollTop -= d; else window.scrollBy(0, -d); };
+    const top = list.getBoundingClientRect().top;
+    const h1 = list.offsetHeight;
+    const h0 = Math.max(0, ...$$('.svc-row', list).filter((r) => cat.items.indexOf(r.dataset.svc) < SVC_LIMIT).map((r) => r.getBoundingClientRect().bottom - top));
+    scroller.style.overflowAnchor = 'none';
+    list.style.overflow = 'hidden';
+    list.style.height = h1 + 'px';
+    let last = h1;
+    const done = () => {
+      list.style.height = list.style.overflow = '';
+      set({ svcAll: false, svcOpen: hiddenActive ? null : state.svcOpen });
+      by(last - list.offsetHeight);
+      scroller.style.overflowAnchor = '';
+    };
+    const frame = (h) => { list.style.height = h + 'px'; by(last - h); last = h; };
+    if (reduceMotion.matches || h1 - h0 < 2) { frame(h0); done(); return; }
+    const t0 = performance.now(), dur = 380;
+    (function step(now) {
+      const k = Math.min(1, (now - t0) / dur);
+      frame(h1 + (h0 - h1) * (1 - Math.pow(1 - k, 3)));
+      if (k < 1) requestAnimationFrame(step); else done();
+    })(t0);
+  }
   // phones (user, 2026-12-05: «как в приложении … раздел как раздел»): an open section is a screen of its own over the
   // page (style.css .has-svc-screen), sliding in from the right; the page under it doesn't move. It takes a history
   // entry, so the phone's «Назад» closes it like the screen's own button; switching tabs inside takes none
@@ -1186,12 +1219,8 @@
     'svc-toggle': (t) => { const n = t.closest('.svc-row').dataset.svc; set({ svcOpen: state.svcOpen === n ? null : n }); },
     'svc-more': (t) => { const n = t.closest('.svc-row').dataset.svc; set({ svcMore: state.svcMore === n ? null : n }); },
     'svc-all': (t) => {
-      if (t.getAttribute('aria-expanded') === 'true') {
-        const cat = catById(state.cat);
-        const hiddenActive = cat.items.some((n, k) => k >= SVC_LIMIT && state.svcOpen === n);
-        set({ svcAll: false, svcOpen: hiddenActive ? null : state.svcOpen });
-        scrollToId('pick-svc');
-      } else {
+      if (t.getAttribute('aria-expanded') === 'true') foldServices();
+      else {
         // the view stays put and the new rows come in under the ones on screen: the list is rebuilt, and Chrome's
         // scroll anchoring followed the button down to the end of the longer list (user: «не нужно наверх свайпать»)
         const box = svcScreen() ? svcOpenBox : null;
