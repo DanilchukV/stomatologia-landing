@@ -954,8 +954,8 @@ lights «Врачи»). Content in `data.js` (`reviews`, `reviewSources`), taken
 page with curl (the page is server-rendered: `business-review-view` blocks; 4.9 from 25 ratings, 11 reviews):
 - the user's choices: the ten 5-star reviews in Yandex's order, the one 1-star one (2023, a rude phone call) left out;
   texts verbatim, typos and missing spaces included — even though some name the real doctors («Марина
-  Александровна», «Алексей Владимирович Сайко», the orthodontist by the review) while the team section still has
-  invented names (fixed when the real staff come); surnames cut to an initial; a Yandex date without a year is
+  Александровна», «Алексей Владимирович Сайко», the orthodontist by the review); first names only (surnames were cut
+  to an initial until the user asked to drop it, the same day, with the review under the nickname «v sh k»); a Yandex date without a year is
   this year's.
 - Google Maps reviews are wanted too, but the page is built by script and can't be read this way: they need the
   listing's link or the texts from the user. `reviewSources` and each review's `src` are ready for a second source
