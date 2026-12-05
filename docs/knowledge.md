@@ -952,7 +952,7 @@ Grevitident's own reviews since 2026-12-05 (user: «на Яндексе и Googl
 section «Отзывы пациентов» between the team and the contacts (footer link «Отзывы»; the menu has no item, the spy
 lights «Врачи»). Content in `data.js` (`reviews`, `reviewSources`), taken word for word from the clinic's Yandex Maps
 page with curl (the page is server-rendered: `business-review-view` blocks; 4.9 from 25 ratings, 11 reviews):
-- the user's choices: the ten 5-star reviews in Yandex's order, the one 1-star one (2023, a rude phone call) left out;
+- the user's choices: the 5-star reviews newest first (Yandex's own order until 2026-12-05), the one 1-star one (2023, a rude phone call) left out;
   texts verbatim, typos and missing spaces included — even though some name the real doctors («Марина
   Александровна», «Алексей Владимирович Сайко», the orthodontist by the review); first names only (surnames were cut
   to an initial until the user asked to drop it, the same day, with the review under the nickname «v sh k»); a Yandex date without a year is
