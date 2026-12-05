@@ -61,8 +61,9 @@ as an abbreviation («г.» = город, and a rude word). `favicon-32.png` (ro
 `apple-touch-icon.png` (180 px, full Yellow square — iOS rounds it) were rendered from it at 512 px in headless Chrome
 and downscaled with System.Drawing. `og-image.jpg` (1200×630) was rebuilt from an HTML layout: the text logo,
 «Стоматология в Бресте», the hero title, the hero photo with a 200 px rounded corner, and the address the site shows
-(«Брест, ул. Липовая 18, офис 4»; the old preview still had ул. Воровского). Their URLs carry `?v=N` (icons 3,
-preview 2): messengers and
+(«Брест, ул. Воровского 27, офис 150»; 2026-12-05 only that line was redrawn over the old picture, in the site font,
+in headless Chrome; it said ул. Липовая before). Their URLs carry `?v=N` (icons 3,
+preview 3): messengers and
 browsers cache icons and previews for a long time — bump it when they change again.
 Staff photos sit on plain white. Earlier palettes: the original blue (commit `332f29c`), a warm grey (`a75c886`),
 seven colours with Mauve, Green and Mint (`4556e29`), four without Mint (`0a844e9`).
