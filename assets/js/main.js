@@ -442,6 +442,7 @@
   // tablets: the tabs scroll sideways with no scrollbar; the chosen one is scrolled into view, and an edge with more
   // tabs behind it fades (phones list them in a drop-down instead)
   let tabsCat = null;
+  let scrTabsCat = null;
   function tabsFade() {
     const el = $('#svc-tabs');
     if (!el) return;
@@ -462,10 +463,11 @@
     const cat = catById(state.cat);
     $('#svc-grid').hidden = !!cat;
     svcOpenBox.hidden = !cat;
+    document.documentElement.classList.toggle('has-svc-screen', !!cat && swipeMedia.matches);
     // the tab bar stays above the grid too, with «Все разделы» chosen; on phones the grid is a list of rows already,
-    // so there the bar comes only with an open section
+    // and an open section is a screen with its own tabs (panelShellHTML), so there is no bar there
     const barBox = $('#svc-bar-box');
-    if (!cat && swipeMedia.matches) { mount(barBox, '', () => ''); tabsCat = null; }
+    if (swipeMedia.matches) { mount(barBox, '', () => ''); tabsCat = null; }
     else {
       if (mount(barBox, 'bar', barHTML)) $('#svc-tabs').addEventListener('scroll', tabsFade, { passive: true });
       $$('.svc-bar__tab', barBox).forEach((b) => b.setAttribute('aria-pressed', !!cat && b.dataset.cat === cat.id));
@@ -475,9 +477,18 @@
       $('.svc-bar__toggle', barBox).setAttribute('aria-expanded', state.barOpen);
       $('.svc-bar__cur', barBox).textContent = cat ? cat.tab : '';
     }
-    if (!cat) { mount(svcOpenBox, '', () => ''); return; }
+    if (!cat) { scrTabsCat = null; mount(svcOpenBox, '', () => ''); return; }
     mount(svcOpenBox, 'open', panelShellHTML);
     mount($('#svc-head'), cat.id, () => panelHeadHTML(cat));
+    $('#svc-scr-t').textContent = cat.name;
+    $$('.svc-scr__tab', svcOpenBox).forEach((b) => b.setAttribute('aria-pressed', b.dataset.cat === cat.id));
+    // the chosen tab scrolls into the row's view (by the row itself: scrollIntoView would move the page too)
+    if (scrTabsCat !== cat.id && swipeMedia.matches) {
+      scrTabsCat = cat.id;
+      const row = $('.svc-scr__tabs', svcOpenBox), on = $('.svc-scr__tab[aria-pressed="true"]', row);
+      const pad = parseFloat(getComputedStyle(row).paddingLeft) || 0;
+      row.scrollTo({ left: on.offsetLeft - row.offsetLeft - pad, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+    }
 
     // services list
     const hiddenActive = cat.items.some((n, k) => k >= SVC_LIMIT && state.svcOpen === n);
@@ -513,7 +524,12 @@
       </div></div>`;
   }
   function panelShellHTML() {
+    // phones only (style.css): the screen's top bar — back, the section's name, the sections as tabs
     return `
+      <div class="svc-scr">
+        <div class="svc-scr__top"><button type="button" class="svc-scr__back" data-act="cat-close">${icon('i-prev', 18, 2.4)}Назад</button><span class="svc-scr__t" id="svc-scr-t"></span></div>
+        <div class="svc-scr__tabs" role="group" aria-label="Разделы">${D.cats.map((c) => `<button type="button" class="chip svc-scr__tab" aria-pressed="false" data-act="cat-tab" data-cat="${c.id}">${esc(c.tab.replace(/­/g, ''))}</button>`).join('')}</div>
+      </div>
       <div class="svc-panel" id="svc-panel">
         <div class="svc-panel__head" id="svc-head"></div>
         <div class="svc-panel__body">
@@ -959,7 +975,7 @@
   }
   function renderCorner() {
     const n = bookCount();
-    const hide = !n || state.sent || bookOnScreen() || panelAtBottom() || servicesOnScreen() || document.activeElement === $('#svc-q');
+    const hide = !n || state.sent || svcScreen() || bookOnScreen() || panelAtBottom() || servicesOnScreen() || document.activeElement === $('#svc-q');
     if (hide && state.bkOpen) state.bkOpen = false;
     bk.hidden = false;
     bk.classList.toggle('is-away', hide);
@@ -1042,19 +1058,38 @@
     const gap = parseFloat(getComputedStyle($('.services__in')).rowGap) || 0;
     return $('.svc-find').getBoundingClientRect().bottom + gap - (hdr.getBoundingClientRect().bottom + 10);
   }
-  // phones: the section opens where it is (no jump to line it up); the page glides only when the panel's top is
-  // above the screen, so the section starts under the bar, or when the section is off the screen (the footer)
-  function revealPanel() {
-    const top = $('#svc-panel').getBoundingClientRect().top;
-    const gap = top - $('.svc-bar').getBoundingClientRect().bottom - 10;
-    if (top < 0 || top > window.innerHeight) glideTo(window.scrollY + barShift(), 700);
-    else if (gap < 0) glideTo(window.scrollY + gap, 550);
+  // phones (user, 2026-12-05: «как в приложении … раздел как раздел»): an open section is a screen of its own over the
+  // page (style.css .has-svc-screen), sliding in from the right; the page under it doesn't move. It takes a history
+  // entry, so the phone's «Назад» closes it like the screen's own button; switching tabs inside takes none
+  let screenAfter = null;
+  function openScreen() {
+    if (!(history.state && history.state.svcScreen)) history.pushState({ svcScreen: true }, '');
+    svcOpenBox.scrollTop = 0;
   }
+  // closing slides the screen out first; `then` runs once it is gone and the history entry is dropped (the browser
+  // restores the page's scroll on that step, so a glide started earlier would be undone)
+  function closeScreen(then) {
+    const done = () => {
+      svcOpenBox.classList.remove('is-out');
+      set({ cat: null, barOpen: false });
+      if (history.state && history.state.svcScreen) { screenAfter = then || null; history.back(); } else if (then) then();
+    };
+    if (reduceMotion.matches || svcOpenBox.classList.contains('is-out')) { done(); return; }
+    svcOpenBox.classList.add('is-out');
+    setTimeout(done, 240);
+  }
+  window.addEventListener('popstate', () => {
+    if (state.cat && swipeMedia.matches) { svcOpenBox.classList.remove('is-out'); set({ cat: null, barOpen: false }); }
+    const f = screenAfter;
+    screenAfter = null;
+    if (f) setTimeout(f, 30);
+  });
+  const svcScreen = () => swipeMedia.matches && !!state.cat;
   // the tab bar stays above the section: opening one puts its panel in the grid's place under the bar, and on
   // desktop the page scrolls so the section's steps come right under the bar stuck under the header
   function openCat(id) {
     set({ cat: id, picks: withPick(id), svcAll: false, svcOpen: null, barOpen: false });
-    if (swipeMedia.matches) revealPanel();
+    if (swipeMedia.matches) openScreen();
     else {
       // the section's steps and services right under the stuck tab bar, its head photo scrolled away above
       // (user, 2026-11-23: «вот так центрируем»)
@@ -1065,15 +1100,11 @@
   }
   // «Все разделы»: on desktop the bar stays where it is and the cards take the panel's place under it; scrolled down
   // into the (much taller) panel, the page is set back before the first frame, so the grid starts right under the
-  // stuck bar instead of what lies below Services showing for a moment. Phones (no bar over the grid) glide to the list of
-  // sections, under the search, so the choice is what shows (user, 2026-11-23)
+  // stuck bar instead of what lies below Services showing for a moment. Phones close the section's screen
   function closeCat() {
     if (!state.cat) return;
+    if (swipeMedia.matches) { closeScreen(); return; }
     set({ cat: null, barOpen: false });
-    if (swipeMedia.matches) {
-      glideTo(window.scrollY + $('#svc-grid').getBoundingClientRect().top - hdr.getBoundingClientRect().bottom - 12, 550);
-      return;
-    }
     const shift = barShift();
     if (shift < -1) window.scrollBy(0, shift);
     // then the page glides so the bar and the cards stand in the middle of the room under the header (taller than
@@ -1091,7 +1122,7 @@
   function toBooking() {
     const c = state.cat, id = state.picks[c];
     if (id && !state.sent && !state.cart.some((x) => x.cid === c && itemDoc(x))) set({ extra: withDoc(id, c) });
-    scrollToId('book');
+    if (svcScreen()) closeScreen(() => scrollToId('book')); else scrollToId('book');
   }
   const actions = {
     tooth: (t) => {
@@ -1119,7 +1150,8 @@
       const text = currentSymptom().label;
       const notes = state.notes.some((x) => x.id === id && x.text === text) ? state.notes : state.notes.concat([{ id, text }]);
       set({ extra: withDoc(id), notes });
-      scrollToId('book');
+      // opened from a section's screen on a phone: the screen goes first
+      if (svcScreen()) closeScreen(() => scrollToId('book')); else scrollToId('book');
     },
     // the finder's «Выбрать зуб»: the helper from a clean sheet, on its first step, the tooth map
     'finder-open': () => {
@@ -1174,10 +1206,18 @@
       // (user, 2026-11-23: «пусть подсвечивается и находится нужная опция»)
       const row = $$('.svc-row').find((r) => r.dataset.svc === n);
       if (!row) return;
-      const bar = $('.svc-bar');
-      const under = hdr.getBoundingClientRect().bottom + (bar ? 10 + bar.offsetHeight : 0);
       const r = row.getBoundingClientRect();
-      glideTo(window.scrollY + r.top - Math.max(under + 12, under + (window.innerHeight - under - r.height) / 2), 650);
+      if (swipeMedia.matches) {
+        // phones: the section's screen opens, scrolled so the service stands in the middle under its top bar
+        openScreen();
+        const under = $('.svc-scr').getBoundingClientRect().bottom;
+        const top = row.getBoundingClientRect().top - svcOpenBox.getBoundingClientRect().top;
+        svcOpenBox.scrollTop = top - Math.max(under + 12, under + (window.innerHeight - under - r.height) / 2);
+      } else {
+        const bar = $('.svc-bar');
+        const under = hdr.getBoundingClientRect().bottom + (bar ? 10 + bar.offsetHeight : 0);
+        glideTo(window.scrollY + r.top - Math.max(under + 12, under + (window.innerHeight - under - r.height) / 2), 650);
+      }
       row.classList.remove('is-found');
       void row.offsetWidth; // restarts the CSS animation
       row.classList.add('is-found');
@@ -1352,6 +1392,7 @@
     if (e.key !== 'Escape') return;
     if (!catMenu.hidden) { const b = catMenuFor; closeCatMenu(); if (b && b.isConnected) b.focus(); return; }
     if (state.barOpen) { set({ barOpen: false }); $('.svc-bar__toggle').focus(); return; }
+    if (svcScreen() && !helper.open) { closeCat(); return; }
     if (!state.bkOpen) return;
     set({ bkOpen: false });
     $('.bk__pill', bk).focus();

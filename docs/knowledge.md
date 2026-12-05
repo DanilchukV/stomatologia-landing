@@ -638,7 +638,24 @@ isolate` on `.about__ph` keeps Safari from drawing the zoomed photo past the cor
   above has «Все разделы»). The panel nav puts «Выбрано N» and «Сбросить всё» in one row, the buttons under it.
   While the open panel fills the bottom of the screen the corner «Ваша запись» and back-to-top buttons hide
   (`panelAtBottom()`): on phones they covered «Выбрать врача» / «Далее».
-  With a section open, the sections hide behind **one button** on phones (same day: first a side rail of photo
+  **Since 2026-12-05 an open section is a screen of its own on phones** (user: «может, есть смысл это сделать как в
+  приложении? чтобы не надо было ездить по сайту, а раздел как раздел»; chose «экран справа» with tabs over «шторка
+  снизу»): `#svc-open` becomes `position: fixed; inset: 0` over the page (`html.has-svc-screen` locks the page's
+  scroll), slides in from the right (`scrIn`, out with `.is-out` / `scrOut`) and scrolls by itself. Its top bar
+  (`.svc-scr`, rendered in `panelShellHTML`, hidden above 640 px) sticks: «‹ Назад» (= `cat-close`), the section's
+  name in the middle, and the sections as a row of tabs (the chosen one is scrolled into view by the row itself —
+  `scrollIntoView` would move the locked page). «К записи» with the count and «Сбросить всё» stick at the bottom
+  (`.svc-nav` sticky; the panel's `overflow: hidden` is lifted there, or sticky doesn't work); «Ещё услуга» is hidden
+  there, the tabs do its job; the corner «Ваша запись» hides while the screen is open. The page under it never moves.
+  The screen takes one history entry (`openScreen`: `pushState({ svcScreen: true })`; tabs inside take none), so the
+  phone's «Назад» / the iOS edge swipe closes it (`popstate`). Closing that should then go somewhere («К записи», the
+  helper's «Записаться» opened from the screen) waits for the slide-out and the history step (`closeScreen(then)`),
+  because the browser restores the page's scroll on that step and would undo an earlier glide. The search and
+  «Популярное» open the screen scrolled to the found service. The sticky bar with its drop-down below is desktop and
+  tablet only now (`#svc-bar-box` stays empty on phones). Headless Chrome in the shot harness runs no late
+  `requestAnimationFrame` and no smooth scrolls, so a check of «К записи» there needs `requestAnimationFrame` shimmed
+  with `setTimeout`.
+  Before that (2026-11-20 → 12-05): with a section open, the sections hid behind **one button** on phones (same day: first a side rail of photo
   tiles beside the panel, which the user asked for and then replaced with «кнопку открыть разделы»): the sticky bar
   is `.svc-bar__toggle` «Разделы · <current section>» with a chevron; a tap (`state.barOpen`) drops the list down
   over the panel (fade + 8 px slide; a bar not yet stuck is first glided up to where it sticks, or at 360×640 the list
