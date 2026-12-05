@@ -896,7 +896,7 @@
     }).join('') + vs.filter((v) => !BOOKABLE.includes(v.doc.role)).map(visitHTML).join('');
     $$('.book-pick__doc', picksBox).forEach((b) => b.setAttribute('aria-pressed', vs.some((x) => x.id === b.dataset.id)));
     const rebuilt = mount(slotsBox, visitsKey() + '#slots', () => `<ul class="visits book__slots">${slots}</ul>${bookEmpty()
-      ? `<p class="book__empty">${glue('Можно не выбирать - администратор поможет подобрать по телефону.')}</p><button type="button" class="add-svc" data-act="add-svc">${PLUS}Добавить услугу</button>`
+      ? `<p class="book__empty">${glue('Можно не выбирать - мы поможем подобрать по телефону.')}</p><button type="button" class="add-svc" data-act="add-svc">${PLUS}Добавить услугу</button>`
       : `<div class="book__list-acts"><button type="button" class="book__reset book__reset--list" data-act="cart-reset">${icon('i-close', 14, 2.6)}Сбросить всё</button><button type="button" class="add-svc" data-act="add-svc">${PLUS}<span class="add-svc__l">Добавить ещё услугу</span><span class="add-svc__s">Ещё услуга</span></button></div>`}`);
     // a doctor coming or going, a services list opening or closing: the form glides, clipped at its growing edge.
     // A service ticked in an open list grows its doctor's card: then the list under the cards slides down with the
@@ -994,7 +994,7 @@
           <button type="button" class="bk__close" data-act="bk-toggle" aria-label="Свернуть">${icon('i-close', 16, 2.4)}</button></div>
         <div class="bk__list" id="bk-list"></div>
         <div class="bk__foot">
-          <p class="bk__note">${glue('Администратор перезвонит, согласует время и подтвердит запись.')}</p>
+          <p class="bk__note">${glue('Мы перезвоним, согласуем время и подтвердим запись.')}</p>
           <div class="bk__actions"><button type="button" class="btn btn--ghost bk__add" data-act="add-svc">${PLUS}<span class="bk__add-t">Добавить услугу</span></button><a href="#book" class="btn btn--dark bk__go" data-act="bk-go">Оформить${icon('i-arrow', 16, 2.4)}</a></div>
         </div>
       </div>
