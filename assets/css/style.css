@@ -561,8 +561,13 @@ a, button, summary, label { -webkit-tap-highlight-color: transparent; }
 .svc-card { text-align: left; padding: 22px 26px; border-radius: 24px; overflow: hidden; border: 1.5px solid var(--line); background: var(--white); color: var(--ink); display: flex; flex-direction: column; gap: 10px; cursor: pointer; transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease, background-color .2s ease; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
 @media (hover: hover) { .svc-card:hover { transform: translateY(-4px); box-shadow: 0 16px 32px rgba(12, 44, 71, .12); border-color: var(--accent); } }
 /* photo strip bleeds to the card edges and fades into the card */
-.svc-card__photo { position: relative; align-self: stretch; margin: -23.5px -27.5px -6px; height: 124px; -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 52%, rgba(0, 0, 0, .6) 74%, transparent 100%); mask-image: linear-gradient(to bottom, #000 0%, #000 52%, rgba(0, 0, 0, .6) 74%, transparent 100%); }
+.svc-card__photo { position: relative; align-self: stretch; margin: -23.5px -27.5px -6px; height: 210px; -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 72%, rgba(0, 0, 0, .6) 86%, transparent 100%); mask-image: linear-gradient(to bottom, #000 0%, #000 72%, rgba(0, 0, 0, .6) 86%, transparent 100%); }
 .svc-card__photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* each crop keeps what the section is about in the strip: the smile, the denture on implants, the patient's mouth, the braces */
+.svc-card[data-cat="treat"] .svc-card__photo img { object-position: 50% 72%; }
+.svc-card[data-cat="prost"] .svc-card__photo img { object-position: 50% 80%; }
+.svc-card[data-cat="surgery"] .svc-card__photo img { object-position: 50% 58%; }
+.svc-card[data-cat="ortho"] .svc-card__photo img { object-position: 50% 48%; }
 .svc-card__name { font-family: var(--f-head); font-weight: 700; font-size: var(--fs-2xl); line-height: 1.15; letter-spacing: -.01em; text-wrap: balance; display: block; width: 100%; min-height: 2.3em; }
 .svc-card__desc { font-size: var(--fs-m); line-height: 1.5; color: var(--muted); text-wrap: balance; display: block; width: 100%; min-height: 4.5em; }
 /* «Не знаете, что выбрать?» under the sections and in step 1: opens the helper (user, 2026-11-23) */

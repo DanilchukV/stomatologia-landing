@@ -619,7 +619,9 @@ isolate` on `.about__ph` keeps Safari from drawing the zoomed photo past the cor
   `visibility: hidden`, so links and buttons inside it are out of the tab order.
 - Photos: `assets/img/services/<category>.webp` (1600 px) and `-800.webp`. Since 2026-11-19 they are the user's
   new pictures (folder «врачи и клиника» on the user's desktop, 1672 × 941 PNG → cwebp -q 80 -m 6 -sharp_yuv, resized;
-  the 2026-10-21 ones were the design's). Cards: a 176 px strip that bleeds to the
+  the 2026-10-21 ones were the design's). Cards: a 210 px strip (124 until 2026-12-05: in the 2 × 2 cards, ~590 px wide, it kept
+  only a thin middle band — user: «фото сделай более понятными к разделам») with a crop per section that keeps the
+  smile, the denture on implants, the surgeon's loupes and the braces in view (`.svc-card[data-cat=…]`); it bleeds to the
   card edges and fades into the card; the `<img>` is lazy, so the photos don't load with the page.
   Screens up to 640 px show the card photo as a 76 × 64 thumbnail and get `-360.webp` (2026-11-24, made from the 1600 px
   ones, ~10 KB) through `<picture>`: the card's `sizes` says 100vw there, so a 3× phone took the 1600 px file. The
