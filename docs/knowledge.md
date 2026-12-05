@@ -842,7 +842,11 @@ with the old invented exp and bios back. Later the same day the surgeon and the 
 Зайцев and Павел Черенкевич, so all four doctors are real (bios still invented). Photos: first initials for everyone
 («фото всем пока поставь на инициалы»), then a silhouette for everyone («человеческий силуэт, как на анонима, временно»):
 no photo now always means the silhouette (`docPhoto`, `docAvatar`, the helper's cards), the initials helper and
-`.doc__ini` are gone; the stock photos stay in `assets/img/doctors/` for `en.html`. Since 2026-11-17 the doctors had invented names (user's request, placeholders until the real ones)
+`.doc__ini` are gone; the stock photos stay in `assets/img/doctors/` for `en.html`. On phones the name is one line
+(user: «а вместится в одну строку имя и фамилия»): the card's text lines up with the photo's edge (no 6 px inset), the
+name has -.01em letter-spacing, no two-line reserve and an ellipsis guard; under 375 px it is 13 px, under 360 it may
+wrap (with the two-line reserve back, so the cards stay level). «Павел Черенкевич» is the longest: 138 px at 15 px.
+Since 2026-11-17 the doctors had invented names (user's request, placeholders until the real ones)
 and short specialities without «Стоматолог-» (`Терапевт`, `Хирург`…). Photos (2026-11-17, from the user, white background): `assets/img/doctors/<id>.webp`,
 600×800 (3:4 crop of the source, cwebp -q 80); `mix-blend-mode: multiply` on a light tint box turns the white
 background into the box colour, so nothing may be drawn under a photo. Clinic photos in the About collage:

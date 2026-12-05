@@ -1375,11 +1375,12 @@ html:has(.helper[open]) { overflow: hidden; }
   /* concentric with the card's corner: 20 - 1 border - 6 padding */
   .doc__photo { aspect-ratio: 1 / 1; border-radius: 13px; }
   .doc__main { gap: 12px; }
-  .doc__info { gap: 2px; padding: 0 6px; }
-  .doc__name { font-size: var(--fs-m); }
+  /* the text lines up with the photo's edge (no 6 px inset), so «Павел Черенкевич» fits one line at 375+ (user, 2026-12-05) */
+  .doc__info { gap: 2px; padding: 0; }
+  .doc__name { min-height: 0; font-size: var(--fs-m); letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .doc__spec { min-height: 0; font-size: var(--fs-s); }
   .doc__exp { display: none; }
-  .doc__foot { flex-direction: column; align-items: flex-start; gap: 16px; padding: 0 6px; min-height: 0; }
+  .doc__foot { flex-direction: column; align-items: flex-start; gap: 16px; padding: 0; min-height: 0; }
   /* «Записаться» first, so «Подробнее» is always the bottom line, level on every card (nurses have no «Записаться») */
   .doc__book { margin-left: 0; order: -1; }
   .doc__toggle::after, .doc__book::after { inset: -8px -6px; }
@@ -1415,6 +1416,14 @@ html:has(.helper[open]) { overflow: hidden; }
   .side-arrow { display: none; }
   /* one dot per doctor, following the swipe (main.js), so the row says it scrolls and how far */
   .dots-row { padding-top: 0; }
+}
+/* narrow phones: a size smaller, so the longest name still fits one line */
+@media (max-width: 374px) {
+  .doc__name { font-size: var(--fs-s); }
+}
+@media (max-width: 359px) {
+  /* 320: a long name wraps rather than being cut, and every name keeps two lines so the cards stay level */
+  .doc__name { min-height: 2.5em; white-space: normal; }
 }
 
 /* ===== Reviews ===== */
