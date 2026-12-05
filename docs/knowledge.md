@@ -880,7 +880,11 @@ links to Google Maps; the «Открыть в Google Картах» pill on it i
 Over its left part sits a white card: «Адрес», «ул. Воровского 27, офис 150», «г. Брест», a row with an icon circle (the
 two phones; an invented entrance row went with the invented address, 2026-12-05), and «Построить маршрут» (Yellow, Google Maps directions) and «Записаться
 на приём». Under 760 px the map is a 260 px band above the card.
-Both Google links lead to the clinic's own Google Maps place, «Стоматология Гревитидент» (2026-12-05, user sent itslink: «пусть ведет прямо сюда по маршруту»): `query_place_id` / `destination_place_id` = `ChIJy2D9-pgLIUcRjtXl4Yhhi3s`,worked out from the link's feature id `0x47210b98fafd60cb:0x7b8b6188e1e5d58e` (Place ID = base64url of the protobuf`0a 12 09 <first, little-endian> 11 <second, little-endian>`; CID 8902316328961299854). Headless Chrome only getsGoogle's cookie wall, so it was not opened there; the name and address stay in `query` / `destination` as the fallback.
+Both Google links lead to the clinic's own Google Maps place, «Стоматология Гревитидент» (2026-12-05, user sent its
+link: «пусть ведет прямо сюда по маршруту»): `query_place_id` / `destination_place_id` = `ChIJy2D9-pgLIUcRjtXl4Yhhi3s`,
+worked out from the link's feature id `0x47210b98fafd60cb:0x7b8b6188e1e5d58e` (Place ID = base64url of the protobuf
+`0a 12 09 <first, little-endian> 11 <second, little-endian>`; CID 8902316328961299854). Headless Chrome only gets
+Google's cookie wall, so it was not opened there; the name and address stay in `query` / `destination` as the fallback.
 The map link's accessible name starts with its visible text, «Открыть в Google Картах — клиника на карте» (2026-11-22,
 Lighthouse: voice control finds a link by what it shows).
 
