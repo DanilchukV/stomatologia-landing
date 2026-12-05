@@ -9,10 +9,14 @@ Talk to the user in Russian.
 
 ## Status
 
-The clinic is **Grevitident** («Гревитидент»), a dental office in Brest (Belarus): ul. Vorovskogo 27,
-office 150 (since 2026-11-17 the site shows an invented address, ул. Липовая, 18, офис 4, and invented
-doctor names, at the user's request; the phones are the real ones since 2026-12-05: +375 (162) 52-62-95 landline, the first and main one, and +375 (33) 642-67-28 work mobile; en.html still shows the old invented ones,
-which start with 0 and are not issued in Belarus); its old site is stom-brest.com. The site is in Russian (`lang="ru"`). Until 2026-11-03 the
+The clinic is **Grevitident** («Гревитидент», ООО, УНП 291784711), a dental office in Brest (Belarus):
+ul. Vorovskogo 27, office 150. The client agreed to the site on 2026-12-05 and sent real data: the address
+and phones are real since then (+375 (162) 52-62-95 landline, the first and main one, and
++375 (33) 642-67-28 work mobile); the doctor names are still invented (since 2026-11-17, at the user's
+request). en.html still shows the old invented address and phones. Licence (photo from the client):
+medical activity № 32230000079454, Ministry of Health, decision of 18.12.2023 № 55.1, covering four kinds of
+dentistry only — orthopedic, therapeutic, surgical, orthodontic; no X-ray. It is quoted in the footer, and the
+services must stay within it. Its old site is stom-brest.com. The site is in Russian (`lang="ru"`). Until 2026-11-03 the
 site was made for another clinic, VestMedServis; its staff, reviews, blog, documents and vacancies were
 then removed (in git history) until the new clinic has its own. The original Claude Design export is commit `ffa5378`; on 2026-10-20 it was rewritten
 as plain HTML/CSS/JS (no React, no CDN) and made responsive — see `docs/knowledge.md`. Some content
