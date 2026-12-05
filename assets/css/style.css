@@ -622,7 +622,7 @@ a, button, summary, label { -webkit-tap-highlight-color: transparent; }
 
 .svc-open, .svc-bar-box { display: contents; }
 /* the phone screen's top bar (back, name, tabs) and its slide: phones only (below) */
-.svc-scr { display: none; }
+.svc-scr, .svc-scr__meta { display: none; }
 @keyframes scrIn { from { transform: translateX(100%); } }
 @keyframes scrOut { to { transform: translateX(100%); } }
 /* a floating capsule, like the header nav; it sticks 10 px under the header */
@@ -764,21 +764,28 @@ a, button, summary, label { -webkit-tap-highlight-color: transparent; }
      it slides in from the right and scrolls by itself while the page under it stays put; its top bar (back, the
      name, the sections as tabs) sticks at the top and «К записи» at the bottom. «Ещё услуга» goes: the tabs do it */
   html.has-svc-screen, html.has-svc-screen body { overflow: hidden; }
-  .svc-open:not([hidden]) { display: block; position: fixed; inset: 0; z-index: 44; overflow-y: auto; overscroll-behavior: contain; background: var(--white); animation: scrIn .3s var(--ease-out) both; }
+  .svc-open:not([hidden]) { display: flex; flex-direction: column; position: fixed; inset: 0; z-index: 44; overflow-y: auto; overscroll-behavior: contain; background: var(--white); animation: scrIn .3s var(--ease-out) both; }
   .svc-open.is-out { animation: scrOut .24s ease-in both; }
   .svc-scr { display: block; position: sticky; top: 0; z-index: 2; padding-top: env(safe-area-inset-top, 0px); background: var(--white); border-bottom: 1px solid var(--line); }
-  .svc-scr__top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 56px; padding: 0 calc(var(--gutter) - 10px); }
-  .svc-scr__back { justify-self: start; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 10px 0 4px; border: 0; border-radius: 999px; background: none; color: var(--ink); font: inherit; font-size: var(--fs-m); font-weight: 700; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  /* the back button is a round arrow, as in apps: the name, centred between it and a column as wide, has the room
+     («Назад» as a word left «Хирургия и имплантация» cut and pressed against it — user, 2026-12-05) */
+  .svc-scr__top { display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; align-items: center; gap: 12px; min-height: 60px; padding: 0 var(--gutter); }
+  .svc-scr__back { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: var(--tint); color: var(--ink); cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .svc-scr__back .ic { display: block; }
-  .svc-scr__t { max-width: calc(100vw - 2 * 96px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--f-head); font-weight: 700; font-size: var(--fs-l); }
+  .svc-scr__t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; font-family: var(--f-head); font-weight: 700; font-size: var(--fs-l); }
   .svc-scr__tabs { display: flex; gap: 8px; overflow-x: auto; padding: 2px var(--gutter) 12px; scrollbar-width: none; }
   .svc-scr__tabs::-webkit-scrollbar { display: none; }
   .svc-scr__tab { flex: none; min-height: 36px; padding: 0 14px; font-size: var(--fs-s); white-space: nowrap; }
   /* overflow: hidden on the panel would stop the sticky bars */
-  .svc-open .svc-panel { overflow: visible; border: 0; border-radius: 0; animation: none; }
-  .svc-open .svc-panel__body { padding-bottom: 0; }
-  .svc-open .svc-nav { position: sticky; bottom: 0; z-index: 2; margin: 0 -24px; padding: 12px 24px calc(12px + env(safe-area-inset-bottom, 0px)); background: var(--white); }
+  .svc-open .svc-panel { flex: 1 0 auto; overflow: visible; border: 0; border-radius: 0; animation: none; }
+  /* a short section still has «К записи» at the bottom of the screen */
+  .svc-open .svc-panel__body { flex: 1 0 auto; padding-bottom: 0; }
+  .svc-open .svc-nav { position: sticky; bottom: 0; z-index: 2; margin: auto -24px 0; padding: 12px 24px calc(12px + env(safe-area-inset-bottom, 0px)); background: var(--white); }
   .svc-open .svc-nav__more { display: none; }
+  /* no photo head in the screen (user: «не знаю, насколько нужно тут фото такое большое»): the top bar names the
+     section, and «16 услуг · 1 врач» stands beside «Отметьте услуги» in place of «можно несколько» */
+  .svc-open .svc-panel__head, .svc-open .panel-hint { display: none; }
+  .svc-open .svc-scr__meta { display: block; }
 }
 @media (max-width: 480px) {
   .svc-row__content { padding: 0 16px 18px 20px; }

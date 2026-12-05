@@ -481,6 +481,7 @@
     mount(svcOpenBox, 'open', panelShellHTML);
     mount($('#svc-head'), cat.id, () => panelHeadHTML(cat));
     $('#svc-scr-t').textContent = cat.name;
+    $('#svc-scr-meta').textContent = catMeta(cat);
     $$('.svc-scr__tab', svcOpenBox).forEach((b) => b.setAttribute('aria-pressed', b.dataset.cat === cat.id));
     // the chosen tab scrolls into the row's view (by the row itself: scrollIntoView would move the page too)
     if (scrTabsCat !== cat.id && swipeMedia.matches) {
@@ -527,14 +528,14 @@
     // phones only (style.css): the screen's top bar — back, the section's name, the sections as tabs
     return `
       <div class="svc-scr">
-        <div class="svc-scr__top"><button type="button" class="svc-scr__back" data-act="cat-close">${icon('i-prev', 18, 2.4)}Назад</button><span class="svc-scr__t" id="svc-scr-t"></span></div>
-        <div class="svc-scr__tabs" role="group" aria-label="Разделы">${D.cats.map((c) => `<button type="button" class="chip svc-scr__tab" aria-pressed="false" data-act="cat-tab" data-cat="${c.id}">${esc(c.tab.replace(/­/g, ''))}</button>`).join('')}</div>
+        <div class="svc-scr__top"><button type="button" class="svc-scr__back" data-act="cat-close" aria-label="Назад">${icon('i-prev', 18, 2.4)}</button><span class="svc-scr__t" id="svc-scr-t"></span></div>
+        <div class="svc-scr__tabs" role="group" aria-label="Разделы">${D.cats.map((c) => `<button type="button" class="chip svc-scr__tab" aria-pressed="false" data-act="cat-tab" data-cat="${c.id}">${esc(c.tab.replace(/\u00ad/g, ''))}</button>`).join('')}</div>
       </div>
       <div class="svc-panel" id="svc-panel">
         <div class="svc-panel__head" id="svc-head"></div>
         <div class="svc-panel__body">
           <div class="svc-step" id="pick-svc">
-            <div class="panel-label"><h4 class="panel-h" tabindex="-1">Отметьте услуги</h4><span class="panel-hint">можно несколько</span></div>
+            <div class="panel-label"><h4 class="panel-h" tabindex="-1">Отметьте услуги</h4><span class="panel-hint">можно несколько</span><span class="panel-hint svc-scr__meta" id="svc-scr-meta"></span></div>
             <div class="svc-list" id="svc-list"></div>
             <button type="button" class="btn btn--ghost more-wide" id="svc-all" data-act="svc-all" aria-expanded="false"><span></span>${icon('i-chev-row', 16, 2.4)}</button>
             ${$('#svc-grid .svc-unsure').outerHTML}
@@ -549,11 +550,16 @@
       </div>`;
   }
 
-  function panelHeadHTML(cat) {
+  // «16 услуг · 1 врач»
+  const catMeta = (cat) => {
     const nd = docsFor(cat.roles).length;
-    const meta = cat.items.length + ' ' + servicesWord(cat.items.length) + (nd ? ' · ' + nd + ' ' + doctorsWord(nd) : '');
+    return cat.items.length + ' ' + servicesWord(cat.items.length) + (nd ? ' · ' + nd + ' ' + doctorsWord(nd) : '');
+  };
+  function panelHeadHTML(cat) {
+    const meta = catMeta(cat);
     const img = 'assets/img/services/' + cat.id;
-    return `<span class="svc-panel__photo" data-cat="${cat.id}" aria-hidden="true"><img src="${img}.webp" srcset="${img}-800.webp 800w, ${img}.webp 1600w" sizes="(max-width: 1240px) 66vw, 792px" alt=""></span>
+    // phones hide this head in the section's screen (style.css): the empty source keeps them from loading the photo
+    return `<span class="svc-panel__photo" data-cat="${cat.id}" aria-hidden="true"><picture><source media="(max-width: 640px)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><img src="${img}.webp" srcset="${img}-800.webp 800w, ${img}.webp 1600w" sizes="(max-width: 1240px) 66vw, 792px" alt=""></picture></span>
       <div class="svc-panel__intro">
         <h3 class="svc-panel__name" tabindex="-1">${esc(glue(cat.name))}</h3>
         <p class="svc-panel__desc">${esc(glue(cat.desc))}</p>

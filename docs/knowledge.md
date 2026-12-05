@@ -642,11 +642,17 @@ isolate` on `.about__ph` keeps Safari from drawing the zoomed photo past the cor
   приложении? чтобы не надо было ездить по сайту, а раздел как раздел»; chose «экран справа» with tabs over «шторка
   снизу»): `#svc-open` becomes `position: fixed; inset: 0` over the page (`html.has-svc-screen` locks the page's
   scroll), slides in from the right (`scrIn`, out with `.is-out` / `scrOut`) and scrolls by itself. Its top bar
-  (`.svc-scr`, rendered in `panelShellHTML`, hidden above 640 px) sticks: «‹ Назад» (= `cat-close`), the section's
-  name in the middle, and the sections as a row of tabs (the chosen one is scrolled into view by the row itself —
-  `scrollIntoView` would move the locked page). «К записи» with the count and «Сбросить всё» stick at the bottom
-  (`.svc-nav` sticky; the panel's `overflow: hidden` is lifted there, or sticky doesn't work); «Ещё услуга» is hidden
-  there, the tabs do its job; the corner «Ваша запись» hides while the screen is open. The page under it never moves.
+  (`.svc-scr`, rendered in `panelShellHTML`, hidden above 640 px) sticks: a round «‹» back button (= `cat-close`;
+  «‹ Назад» as a word until the same day — user: the name «Хирургия и имплантация» was cut and pressed against it),
+  the section's name centred between it and an equal empty column, and the sections as a row of tabs (the chosen one
+  is scrolled into view by the row itself — `scrollIntoView` would move the locked page). No photo head in the screen
+  (same day, user: «не знаю, насколько нужно тут фото такое большое»; chose «без фото» over a small card or a thin
+  band): `.svc-panel__head` is hidden, its photo isn't even loaded on phones (an empty `<source>` in its
+  `<picture>`), and «16 услуг · 1 врач» (`catMeta`) stands beside «Отметьте услуги» in place of «можно несколько».
+  «К записи» with the count and «Сбросить всё» stick at the bottom (`.svc-nav` sticky, and pushed down by
+  `margin-top: auto` in a flex column when a section is shorter than the screen; the panel's `overflow: hidden` is
+  lifted there, or sticky doesn't work); «Ещё услуга» is hidden there, the tabs do its job; the corner «Ваша запись»
+  hides while the screen is open. The page under it never moves.
   The screen takes one history entry (`openScreen`: `pushState({ svcScreen: true })`; tabs inside take none), so the
   phone's «Назад» / the iOS edge swipe closes it (`popstate`). Closing that should then go somewhere («К записи», the
   helper's «Записаться» opened from the screen) waits for the slide-out and the history step (`closeScreen(then)`),
