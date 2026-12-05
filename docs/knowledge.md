@@ -659,6 +659,11 @@ isolate` on `.about__ph` keeps Safari from drawing the zoomed photo past the cor
   16 px (whole pixels at 125 % too), moved .27 px right so its drawing sits exactly in the circle (a 1 px «optical»
   shift looked off to the user: «она не стоит в центре»), and the ✕ of «Сбросить всё»
   has `margin: -1.5px 0 0 -2.5px` — it sat 0.7 px under the capitals' middle and its empty sides pushed the label right.
+  `html.has-svc-screen` keeps `scrollbar-gutter: stable` (same day, user: «при возвращении назад чуть скачет вверх»):
+  the mobile preview window (`dev.ps1`, 406 px with a classic 15 px scrollbar) lost its scrollbar to the page's
+  `overflow: hidden`, the page reflowed 391 → 406 px wide and back on closing. Real phones have overlay scrollbars,
+  so it showed only there. Checked with Chrome without `--hide-scrollbars` (the shot harness hides them): a page with
+  `index.html` in a 406 px iframe measured the body's width with and without the class.
   The screen takes one history entry (`openScreen`: `pushState({ svcScreen: true })`; tabs inside take none), so the
   phone's «Назад» / the iOS edge swipe closes it (`popstate`). Closing that should then go somewhere («К записи», the
   helper's «Записаться» opened from the screen) waits for the slide-out and the history step (`closeScreen(then)`),

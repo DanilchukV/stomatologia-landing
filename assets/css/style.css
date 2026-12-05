@@ -766,6 +766,9 @@ a, button, summary, label { -webkit-tap-highlight-color: transparent; }
      it slides in from the right and scrolls by itself while the page under it stays put; its top bar (back, the
      name, the sections as tabs) sticks at the top and «К записи» at the bottom. «Ещё услуга» goes: the tabs do it */
   html.has-svc-screen, html.has-svc-screen body { overflow: hidden; }
+  /* a window with a classic scrollbar (the mobile preview) lost it here and the page reflowed a few px wider, so
+     closing the screen made it jump (user, 2026-12-05); the gutter keeps its room */
+  html.has-svc-screen { scrollbar-gutter: stable; }
   .svc-open:not([hidden]) { display: flex; flex-direction: column; position: fixed; inset: 0; z-index: 44; overflow-y: auto; overscroll-behavior: contain; background: var(--white); animation: scrIn .3s var(--ease-out) both; }
   .svc-open.is-out { animation: scrOut .24s ease-in both; }
   .svc-scr { display: block; position: sticky; top: 0; z-index: 2; padding-top: env(safe-area-inset-top, 0px); background: var(--white); box-shadow: 0 6px 18px rgba(12, 44, 71, .08); }
