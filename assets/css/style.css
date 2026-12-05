@@ -616,6 +616,11 @@ a, button, summary, label { -webkit-tap-highlight-color: transparent; }
 .svc-hit__c { font-size: var(--fs-s); color: var(--muted); }
 .svc-hit__p { flex: none; font-size: var(--fs-m); font-weight: 700; white-space: nowrap; }
 .svc-find__none { margin: 0; font-size: var(--fs-m); color: var(--muted); }
+/* wider than a phone the hint's icon, words and arrow stand together in the middle of its row (user, 2026-12-05) */
+@media (min-width: 641px) {
+  .svc-unsure { justify-content: center; padding-left: 18px; }
+  .svc-unsure__t { flex: none; }
+}
 /* the 2-line title reserve keeps descriptions level across a row; not needed where every title fits one line (wide) or the cards stack (phone) */
 @media (min-width: 1280px), (max-width: 640px) {
   .svc-card__name { min-height: 0; }
