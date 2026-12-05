@@ -52,7 +52,6 @@
   const PRICES = false;
   const priceHTML = (n, cls) => (PRICES && D.prices[n] ? `<span class="${cls}">от&nbsp;${D.prices[n]}&nbsp;руб.</span>` : '');
   const doctorsWord = (n) => plural(n, 'врач', 'врача', 'врачей');
-  const initials = (name) => name.split(' ').slice(0, 2).map((w) => w[0]).join('');
   const person = (size) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c.8-4.2 3.8-6.5 7.5-6.5s6.7 2.3 7.5 6.5"/></svg>`;
   const icon = (id, size, stroke) => `<svg class="ic" width="${size}" height="${size}" stroke-width="${stroke}" aria-hidden="true"><use href="#${id}"/></svg>`;
 
@@ -89,8 +88,9 @@
   const docById = (id) => D.doctors.find((d) => d.id === id);
   const docsFor = (roles) => D.doctors.filter((d) => roles.includes(d.role));
   const docTitle = (d) => d.name || d.spec;
-  // photo if there is one, else initials, else a silhouette; the box around it crops it (object-fit)
-  const docAvatar = (d, size) => (d.photo ? `<img class="av-img" src="assets/img/doctors/${d.photo}.webp" alt="" loading="lazy">` : d.name ? initials(d.name) : person(size));
+  // photo if there is one, else a silhouette (user, 2026-12-05: «как на анонима», until the real photos come); the
+  // box around it crops it (object-fit)
+  const docAvatar = (d, size) => (d.photo ? `<img class="av-img" src="assets/img/doctors/${d.photo}.webp" alt="" loading="lazy">` : person(size));
   // the doctor picked automatically: the first one found, in the order of the roles
   const autoDoc = (roles) => { for (const r of roles) { const d = D.doctors.find((x) => x.role === r); if (d) return d.id; } return null; };
   // the section's doctor: kept once chosen, else the automatic one
@@ -423,7 +423,7 @@
     // two or more doctors: the cards are a choice, and booking waits for it
     const pick = docList.length > 1;
     const docs = docList.map((d) => `<${pick ? `button type="button" class="hint__doc is-pick" data-act="helper-doc" data-id="${d.id}" aria-pressed="false"` : 'div class="hint__doc"'}>
-        <span class="hint__doc-ph">${d.photo ? `<img src="assets/img/doctors/${d.photo}.webp" alt="" loading="lazy">` : d.name ? initials(d.name) : person(40)}</span>
+        <span class="hint__doc-ph">${d.photo ? `<img src="assets/img/doctors/${d.photo}.webp" alt="" loading="lazy">` : person(40)}</span>
         <span class="hint__doc-text"><span class="hint__doc-name">${esc(glue(docTitle(d)))}</span>${d.name ? `<span class="hint__doc-spec">${esc(d.spec)}</span>` : ''}${d.exp ? `<span class="hint__doc-exp">${icon('i-award', 16, 1.8)}${esc(d.exp.replace(/(\D)\s/g, '$1 '))}</span>` : ''}</span>
         ${pick ? `<span class="hint__doc-tick">${icon('i-check', 14, 3)}</span>` : ''}
       </${pick ? 'button' : 'div'}>`).join('');
@@ -691,7 +691,7 @@
   // big photo and the story (style.css .doc-panel); the cards themselves never change size
   const BIO = [['Образование', 'edu'], ['Опыт работы', 'work'], ['Повышение квалификации', 'courses'], ['Дипломы и сертификаты', 'certs']];
   const hasBio = (d) => BIO.some(([, k]) => d[k] && d[k].length);
-  const docPhoto = (d) => (d.photo ? `<img src="assets/img/doctors/${d.photo}.webp" alt="" loading="lazy">` : d.name ? `<span class="doc__ini" aria-hidden="true">${initials(d.name)}</span>` : PERSON);
+  const docPhoto = (d) => (d.photo ? `<img src="assets/img/doctors/${d.photo}.webp" alt="" loading="lazy">` : PERSON);
   const docPanelHTML = (d) => `<div class="doc-panel__card" data-id="${d.id}">
       <div class="doc-panel__photo">${docPhoto(d)}</div>
       <div class="doc-panel__body">
@@ -716,7 +716,7 @@
     const swipe = swipeMedia.matches;
     const track = $('#doc-track');
     const shown = swipe ? list : list.slice(page * DOCS_PER_PAGE, (page + 1) * DOCS_PER_PAGE);
-    // the photo; without it the initials, without a name too a silhouette (the photo is blended, so nothing may sit under it)
+    // the photo, else a silhouette (the photo is blended, so nothing may sit under it)
     const rebuilt = mount(track, swipe ? 'all' : String(page), () => shown.map((d) => `<article class="doc" data-id="${d.id}"${hasBio(d) ? ' data-act="doc-card"' : ''}>
         <div class="doc__photo">${docPhoto(d)}</div>
         <div class="doc__main">

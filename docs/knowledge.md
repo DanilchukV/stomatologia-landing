@@ -838,8 +838,11 @@ administrators were taken out on 2026-12-05 (user: «из нашей коман�
 row and no paging on desktop (arrows and dots hide by themselves), a swipe row on phones; their photos stay for `en.html`. The same day the
 therapist and the orthodontist got their real names, Марина Сайко and Алексей Сайко (user; the Yandex reviews name
 them); for a few hours without the invented bios, then (user: «верни подробнее и пока оставим стаж и т.д. прошлое»)
-with the old invented exp and bios back. Since 2026-12-05 every doctor shows initials instead of a photo (user: «фото
-всем пока поставь на инициалы»; the stock photos stay in `assets/img/doctors/` for `en.html`). Since 2026-11-17 the others have invented names (user's request, placeholders until the real ones)
+with the old invented exp and bios back. Later the same day the surgeon and the orthopedist got theirs too, Роман
+Зайцев and Павел Черенкевич, so all four doctors are real (bios still invented). Photos: first initials for everyone
+(«фото всем пока поставь на инициалы»), then a silhouette for everyone («человеческий силуэт, как на анонима, временно»):
+no photo now always means the silhouette (`docPhoto`, `docAvatar`, the helper's cards), the initials helper and
+`.doc__ini` are gone; the stock photos stay in `assets/img/doctors/` for `en.html`. Since 2026-11-17 the doctors had invented names (user's request, placeholders until the real ones)
 and short specialities without «Стоматолог-» (`Терапевт`, `Хирург`…). Photos (2026-11-17, from the user, white background): `assets/img/doctors/<id>.webp`,
 600×800 (3:4 crop of the source, cwebp -q 80); `mix-blend-mode: multiply` on a light tint box turns the white
 background into the box colour, so nothing may be drawn under a photo. Clinic photos in the About collage:
