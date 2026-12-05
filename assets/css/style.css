@@ -1376,6 +1376,44 @@ html:has(.helper[open]) { overflow: hidden; }
   .dots-row { padding-top: 0; }
 }
 
+/* ===== Reviews ===== */
+/* one scroll-snap row on every screen; the arrows and dots page through it (main.js) */
+.reviews { padding: var(--sec-y) var(--gutter) 0; }
+.reviews__in { display: flex; flex-direction: column; gap: 28px; }
+.reviews__head { display: flex; flex-wrap: wrap; gap: 16px 40px; align-items: center; justify-content: space-between; }
+/* the summary is a link to all the reviews on Yandex Maps: the score, five stars, the source */
+.rv-score { display: inline-flex; align-items: center; gap: 12px; padding: 6px 18px 6px 6px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); text-decoration: none; transition: background-color .2s ease; }
+@media (hover: hover) { .rv-score:hover { background: color-mix(in srgb, var(--tint) 35%, var(--white)); } }
+.rv-score__num { display: grid; place-items: center; min-width: 52px; height: 44px; border-radius: 999px; background: var(--ink); color: var(--white); font-family: var(--f-head); font-weight: 800; font-size: var(--fs-xl); }
+.rv-score__txt { display: flex; flex-direction: column; gap: 3px; }
+.rv-score__src { font-size: var(--fs-s); line-height: 1.3; white-space: nowrap; }
+.rv-score > .ic { display: block; }
+.rv-stars { display: inline-flex; gap: 2px; color: var(--accent); }
+.rv-stars .ic { display: block; }
+.rv-arrow { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50%; }
+.rv-arrow .ic { display: block; }
+.rv-track { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.rv-track::-webkit-scrollbar { display: none; }
+.rv { box-sizing: border-box; flex: 0 0 calc((100% - 32px) / 3); margin: 0; scroll-snap-align: start; display: flex; flex-direction: column; gap: 16px; padding: 24px; border: 1px solid var(--line); border-radius: 24px; background: var(--white); }
+/* the reviews keep their own line breaks */
+.rv__text { flex: 1; margin: 0; font-size: var(--fs-m); line-height: 1.6; white-space: pre-line; }
+.rv__by { display: flex; align-items: center; gap: 12px; }
+.rv__av { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--tint); display: grid; place-items: center; font-family: var(--f-head); font-weight: 700; font-size: var(--fs-l); }
+.rv__who { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.rv__name { font-weight: 700; font-size: var(--fs-m); line-height: 1.3; }
+.rv__meta { font-size: var(--fs-s); line-height: 1.3; }
+
+@media (max-width: 900px) {
+  .rv { flex-basis: calc((100% - 16px) / 2); }
+}
+/* phone: one card and the edge of the next, swiped from edge to edge */
+@media (max-width: 640px) {
+  .reviews__in { gap: 24px; }
+  .rv-track { gap: 12px; scroll-padding: 0 var(--gutter); margin: 0 calc(-1 * var(--gutter)); padding: 0 var(--gutter); }
+  .rv { flex-basis: calc(100% - 2 * var(--gutter) - 28px); padding: 20px; border-radius: 20px; }
+  .rv-arrow { display: none; }
+}
+
 /* ===== Clinics ===== */
 /* a light Mint street map across the whole card (inline SVG: a dotted Orange route runs to the pulsing pin; cropped
    from the left, xMaxYMid, so the pin and the route stay in view on narrow screens), and a

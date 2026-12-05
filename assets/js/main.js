@@ -59,7 +59,7 @@
   /* ---------- constants ---------- */
   const WISDOM = [1, 16, 17, 32];
   // section → the menu link lit while it is under the header; blocks without a link of their own light the nearest
-  const SPY = [['top', 'top'], ['calm', 'calm'], ['finder', 'calm'], ['services', 'services'], ['doctors', 'doctors'], ['clinics', 'clinics'], ['faq', 'clinics'], ['book', 'clinics']];
+  const SPY = [['top', 'top'], ['calm', 'calm'], ['finder', 'calm'], ['services', 'services'], ['doctors', 'doctors'], ['reviews', 'doctors'], ['clinics', 'clinics'], ['faq', 'clinics'], ['book', 'clinics']];
   const SVC_LIMIT = 6;
   const DOCS_PER_PAGE = 4;
   const ROLE_NAME = { ther: 'терапевт', orth: 'ортопед', surg: 'хирург', ortd: 'ортодонт' };
@@ -727,7 +727,7 @@
     panel.inert = !open;
     if (open) docCaret();
     const multi = pages > 1;
-    $$('.side-arrow').forEach((b) => { b.hidden = !multi; });
+    $$('.doc-carousel .side-arrow').forEach((b) => { b.hidden = !multi; });
     // pages on desktop; on a phone one dot per doctor of the swipeable row
     const n = swipe ? swipeStops(track) : pages;
     $('#doc-dots-row').hidden = n < 2;
@@ -757,6 +757,51 @@
   }
   function syncDots(cur) { $$('#doc-dots .dot').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.page === cur)); }
   const docPages = () => Math.max(1, Math.ceil(D.doctors.length / DOCS_PER_PAGE));
+
+  /* ---------- reviews ---------- */
+  // one scroll-snap row on every screen (3 cards, 2 on tablets, 1 and the edge of the next on phones: style.css);
+  // the arrows and dots go a screenful at a time, and the dots follow a swipe or a trackpad
+  const rvTrack = $('#rv-track');
+  const stars = (n) => Array.from({ length: n }, () => icon('i-star', 16, 0)).join('');
+  function buildReviews() {
+    const src = D.reviewSources.yandex;
+    const score = $('#rv-score');
+    score.href = src.url;
+    score.setAttribute('aria-label', `${src.rating} из 5 на ${src.name}, ${src.count} ${plural(src.count, 'оценка', 'оценки', 'оценок')}: все отзывы`);
+    score.innerHTML = `<span class="rv-score__num">${src.rating}</span><span class="rv-score__txt"><span class="rv-stars">${stars(5)}</span><span class="rv-score__src">${esc(src.name)} · ${src.count}&nbsp;${plural(src.count, 'оценка', 'оценки', 'оценок')}</span></span>${icon('i-ext', 16, 2.4)}`;
+    rvTrack.innerHTML = D.reviews.map((r) => `<figure class="rv">
+        <span class="rv-stars" role="img" aria-label="5 из 5">${stars(5)}</span>
+        <blockquote class="rv__text">${esc(glue(r.text))}</blockquote>
+        <figcaption class="rv__by"><span class="rv__av" aria-hidden="true">${esc(r.name.charAt(0).toUpperCase())}</span><span class="rv__who"><span class="rv__name">${esc(r.name)}</span><span class="rv__meta">${esc(D.reviewSources[r.src].name)} · ${esc(r.date)}</span></span></figcaption>
+      </figure>`).join('');
+  }
+  function rvGeom() {
+    const first = rvTrack.firstElementChild;
+    const gap = parseFloat(getComputedStyle(rvTrack).columnGap) || 0;
+    const step = first.getBoundingClientRect().width + gap;
+    const per = Math.max(1, Math.floor((rvTrack.clientWidth + gap + 1) / step));
+    return { step, per, pages: Math.ceil(rvTrack.children.length / per) };
+  }
+  // the page nearest the row's scroll; scrolled to the end is the last one (it can't reach the left edge)
+  function rvPage(g = rvGeom()) {
+    if (rvTrack.scrollLeft >= rvTrack.scrollWidth - rvTrack.clientWidth - 2) return g.pages - 1;
+    return Math.min(g.pages - 1, Math.round(rvTrack.scrollLeft / (g.step * g.per)));
+  }
+  function rvGo(page) {
+    const g = rvGeom();
+    const p = (page + g.pages) % g.pages;
+    const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    rvTrack.scrollTo({ left: Math.min(p * g.per * g.step, rvTrack.scrollWidth - rvTrack.clientWidth), behavior: smooth ? 'smooth' : 'auto' });
+  }
+  function syncReviews() {
+    const g = rvGeom();
+    $$('.rv-arrow').forEach((b) => { b.hidden = g.pages < 2; });
+    const dots = $('#rv-dots');
+    dots.parentElement.hidden = g.pages < 2;
+    mount(dots, 'rv' + g.pages, () => Array.from({ length: g.pages }, (_, k) => `<button type="button" class="dot" aria-pressed="false" aria-label="Страница ${k + 1} из ${g.pages}" data-act="rv-page" data-page="${k}"></button>`).join(''));
+    const cur = rvPage(g);
+    $$('.dot', dots).forEach((b) => b.setAttribute('aria-pressed', +b.dataset.page === cur));
+  }
 
   /* ---------- «Что мы гарантируем» ---------- */
   // on phones each promise opens with its heading (style.css); wider, the texts always show and the headings are
@@ -1202,6 +1247,9 @@
     'fact-go': (t) => { const row = $('.hero__facts'); const c = row.children[+t.dataset.i]; if (c) row.scrollTo({ left: c.offsetLeft + c.offsetWidth / 2 - row.clientWidth / 2, behavior: reduceMotion.matches ? 'auto' : 'smooth' }); },
     'doc-prev': () => { const p = docPages(); set({ docPage: (Math.min(state.docPage, p - 1) - 1 + p) % p, docOpen: null }); },
     'doc-next': () => { const p = docPages(); set({ docPage: (Math.min(state.docPage, p - 1) + 1) % p, docOpen: null }); },
+    'rv-prev': () => rvGo(rvPage() - 1),
+    'rv-next': () => rvGo(rvPage() + 1),
+    'rv-page': (t) => rvGo(+t.dataset.page),
     'book-doc': (t) => set({ extra: withDoc(t.dataset.id) }),
 
     promise: (t) => { t.closest('.promise__item').classList.toggle('is-open'); syncPromises(); },
@@ -1467,6 +1515,10 @@
     pickerFresh = false;
   }
   buildTeeth();
+  buildReviews();
+  syncReviews();
+  rvTrack.addEventListener('scroll', syncReviews, { passive: true });
+  window.addEventListener('resize', syncReviews);
   render();
   window.addEventListener('scroll', schedule, { passive: true });
   window.addEventListener('resize', schedule);

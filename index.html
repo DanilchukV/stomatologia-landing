@@ -37,11 +37,11 @@
   // deferred scripts have run (or failed) by now: without main.js nothing would ever show the sections
   document.addEventListener('DOMContentLoaded', () => { if (!h.classList.contains('reveal-live')) h.classList.remove('reveal-on'); });
 }</script>
-<link rel="stylesheet" href="assets/css/style.css?v=20261205c">
-<script src="assets/js/header.js?v=20261205c" defer></script>
-<script src="assets/js/data.js?v=20261205c" defer></script>
-<script src="assets/js/form.js?v=20261205c" defer></script>
-<script src="assets/js/main.js?v=20261205c" defer></script>
+<link rel="stylesheet" href="assets/css/style.css?v=20261205d">
+<script src="assets/js/header.js?v=20261205d" defer></script>
+<script src="assets/js/data.js?v=20261205d" defer></script>
+<script src="assets/js/form.js?v=20261205d" defer></script>
+<script src="assets/js/main.js?v=20261205d" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Перейти к содержимому</a>
@@ -64,6 +64,7 @@
   <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
   <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></symbol>
   <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.4L12 17.4l-5.8 3 1.1-6.4-4.7-4.6 6.5-.9z"/></symbol>
   <symbol id="i-award" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="5.5"/><path d="M8.6 12.8 7.5 21l4.5-2.6 4.5 2.6-1.1-8.2"/></symbol>
 </svg>
 
@@ -279,6 +280,22 @@
   </div>
 </section>
 
+<!-- Reviews: word for word from Yandex Maps (data.js reviews); main.js builds the cards, the score and the dots -->
+<section class="reviews" id="reviews">
+  <div class="wrap reviews__in reveal">
+    <div class="reviews__head">
+      <h2 class="title">Отзывы пациентов</h2>
+      <a class="rv-score" id="rv-score" target="_blank" rel="noopener"></a>
+    </div>
+    <div class="rv-track" id="rv-track" tabindex="0" aria-label="Отзывы"></div>
+    <div class="dots-row">
+      <button type="button" class="btn btn--ghost rv-arrow" data-act="rv-prev" aria-label="Предыдущие отзывы"><svg class="ic" width="18" height="18" stroke-width="2.4" aria-hidden="true"><use href="#i-prev"/></svg></button>
+      <div class="dots" id="rv-dots" role="group" aria-label="Страницы отзывов"></div>
+      <button type="button" class="btn btn--ghost rv-arrow" data-act="rv-next" aria-label="Следующие отзывы"><svg class="ic" width="18" height="18" stroke-width="2.4" aria-hidden="true"><use href="#i-next"/></svg></button>
+    </div>
+  </div>
+</section>
+
 <!-- Contacts -->
 <section class="clinics" id="clinics">
   <div class="wrap clinics__in reveal">
@@ -422,6 +439,7 @@
         <a class="ftr__link" href="#calm">О&nbsp;клинике</a>
         <a class="ftr__link" href="#services">Услуги</a>
         <a class="ftr__link" href="#doctors">Врачи</a>
+        <a class="ftr__link" href="#reviews">Отзывы</a>
         <a class="ftr__link" href="#clinics">Контакты</a>
         <a class="ftr__link" href="#faq">Частые вопросы</a>
         <a class="ftr__link" href="#book">Запись на&nbsp;приём</a>

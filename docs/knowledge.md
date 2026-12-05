@@ -880,6 +880,26 @@ Lighthouse: voice control finds a link by what it shows).
 The four VestMedServis reviews (a scroll-snap carousel) were removed on 2026-11-03; the markup, script and
 styles are in git history before that date.
 
+Grevitident's own reviews since 2026-12-05 (user: «на Яндексе и Google есть отзывы, давай сделаем их на сайте»), a
+section «Отзывы пациентов» between the team and the contacts (footer link «Отзывы»; the menu has no item, the spy
+lights «Врачи»). Content in `data.js` (`reviews`, `reviewSources`), taken word for word from the clinic's Yandex Maps
+page with curl (the page is server-rendered: `business-review-view` blocks; 4.9 from 25 ratings, 11 reviews):
+- the user's choices: the ten 5-star reviews in Yandex's order, the one 1-star one (2023, a rude phone call) left out;
+  texts verbatim, typos and missing spaces included — even though some name the real doctors («Марина
+  Александровна», «Алексей Владимирович Сайко», the orthodontist by the review) while the team section still has
+  invented names (fixed when the real staff come); surnames cut to an initial; a Yandex date without a year is
+  this year's.
+- Google Maps reviews are wanted too, but the page is built by script and can't be read this way: they need the
+  listing's link or the texts from the user. `reviewSources` and each review's `src` are ready for a second source
+  (the summary pill shows Yandex only for now).
+- Layout: a summary pill (4,9 in a Navy circle, five Yellow stars, «Яндекс Карты · 25 оценок», links to the reviews
+  on Yandex) beside the title; one scroll-snap row of white cards (stars, the text with its own line breaks —
+  `pre-line`, author initial in a Mint circle, name, «Яндекс Карты · месяц год»): 3 per view, 2 up to 900 px, one and
+  the edge of the next on phones (swiped edge to edge, one dot per card). The arrows sit beside the dots, not on the
+  sides: side arrows (as on the doctors) covered the first letters of the text. Arrows and dots go a screenful at a
+  time (`rvGo`, wrapping round); the dots follow the scroll (`syncReviews`). Headless Chrome delivers no scroll
+  events to the shot harness, so a check of the dots needs `dispatchEvent(new Event('scroll'))`.
+
 ## FAQ
 
 Native `<details>`; opening is instant, so a click on `summary` is intercepted and the item's height is
