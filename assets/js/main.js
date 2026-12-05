@@ -1191,7 +1191,14 @@
         const hiddenActive = cat.items.some((n, k) => k >= SVC_LIMIT && state.svcOpen === n);
         set({ svcAll: false, svcOpen: hiddenActive ? null : state.svcOpen });
         scrollToId('pick-svc');
-      } else set({ svcAll: true });
+      } else {
+        // the view stays put and the new rows come in under the ones on screen: the list is rebuilt, and Chrome's
+        // scroll anchoring followed the button down to the end of the longer list (user: «не нужно наверх свайпать»)
+        const box = svcScreen() ? svcOpenBox : null;
+        const y = box ? box.scrollTop : window.scrollY;
+        set({ svcAll: true });
+        if (box) box.scrollTop = y; else window.scrollTo(window.scrollX, y);
+      }
     },
     'svc-next': () => toBooking(),
     // a search result or a popular service: its section opens with it unfolded, and the page glides to it (under the

@@ -655,6 +655,7 @@ isolate` on `.about__ph` keeps Safari from drawing the zoomed photo past the cor
   tablet only now (`#svc-bar-box` stays empty on phones). Headless Chrome in the shot harness runs no late
   `requestAnimationFrame` and no smooth scrolls, so a check of «К записи» there needs `requestAnimationFrame` shimmed
   with `setTimeout`.
+«Показать ещё» keeps the view where it is (2026-12-05, user: «не нужно наверх свайпать»): the list is rebuilt, and  Chrome's scroll anchoring held the button in place, so the view followed it to the end of the longer list and the  new rows were above; the handler puts the scroll (the screen's, or the page's on desktop) back as it was.
   Before that (2026-11-20 → 12-05): with a section open, the sections hid behind **one button** on phones (same day: first a side rail of photo
   tiles beside the panel, which the user asked for and then replaced with «кнопку открыть разделы»): the sticky bar
   is `.svc-bar__toggle` «Разделы · <current section>» with a chevron; a tap (`state.barOpen`) drops the list down
