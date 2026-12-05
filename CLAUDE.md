@@ -12,8 +12,8 @@ Talk to the user in Russian.
 The clinic is **Grevitident** («Гревитидент», ООО, УНП 291784711), a dental office in Brest (Belarus):
 ul. Vorovskogo 27, office 150. The client agreed to the site on 2026-12-05 and sent real data: the address
 and phones are real since then (+375 (162) 52-62-95 landline, the first and main one, and
-+375 (33) 642-67-28 work mobile); the doctor names are still invented (since 2026-11-17, at the user's
-request). en.html still shows the old invented address and phones. Licence (photo from the client):
++375 (33) 642-67-28 work mobile); two doctors are real since then too — Марина Сайко (therapist) and Алексей Сайко (orthodontist), named in the
+Yandex reviews; the surgeon and the orthopedist are still invented (both men, names to come). en.html still shows the old invented address and phones. Licence (photo from the client):
 medical activity № 32230000079454, Ministry of Health, decision of 18.12.2023 № 55.1, covering four kinds of
 dentistry only — orthopedic, therapeutic, surgical, orthodontic; no X-ray. It is quoted in the footer, and the
 services must stay within it. Its old site is stom-brest.com. The site is in Russian (`lang="ru"`). Until 2026-11-03 the
@@ -192,8 +192,9 @@ mails to it; or Telegram) and add the sending to the `SiteForm.bind` callback in
 The site was switched to Grevitident on 2026-11-03 with only what stom-brest.com gives. Waiting for the
 user: opening hours, legal entity and УНП for the footer, social links, reviews, the real price list (the site
 shows none: an invented one, «от N руб.», is in `data.js prices`, hidden by `PRICES = false` in main.js) and
-figures for "О клинике"; the doctors (therapist, surgeon, orthodontist, orthopedist,
-2 nurses, 2 administrators) and the clinic have invented names and stock photos from the user (2026-11-17) — replace them
+figures for "О клинике"; the surgeon's and the orthopedist's real names, all four doctors' photos (Алексей Сайко has initials, Марина
+Сайко a stock photo) and real bios (the two real doctors show none: no invented facts on real people); the nurses and
+administrators are off the site since 2026-12-05. The clinic photos are stock from the user (2026-11-17) — replace them
 when the real ones come. The services catalogue (`cats`, `serviceText`, `serviceMore`, `recommend` in
 `data.js`) is still VestMedServis's list — it includes CT (КЛКТ), microscope work, aligners and other
 items the new clinic may not offer; check it against the clinic's real price list.

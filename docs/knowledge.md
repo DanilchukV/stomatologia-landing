@@ -791,7 +791,10 @@ The VestMedServis staff was removed on 2026-11-03; the section came back the sam
 4 dentists (therapist, surgeon, orthodontist, orthopedist — the 4th was a "Врач-стоматолог" of unknown speciality until 2026-11-17) and
 2 nurses, plus 2 administrators (role `admin`, added 2026-11-17; the section title became «Наша команда»). The nurses and
 administrators were taken out on 2026-12-05 (user: «из нашей команды уберем администраторов и медсестер»): four doctors, one
-row and no paging on desktop (arrows and dots hide by themselves), a swipe row on phones; their photos stay for `en.html`. Since 2026-11-17 they have invented names (user's request, placeholders until the real ones)
+row and no paging on desktop (arrows and dots hide by themselves), a swipe row on phones; their photos stay for `en.html`. The same day the
+therapist and the orthodontist got their real names, Марина Сайко and Алексей Сайко (user; the Yandex reviews name
+them), with no exp line and no «Подробнее» — the invented bios were not carried over to real people (user's choice) —
+and Алексей has initials in place of a photo (the stock one was a woman). Since 2026-11-17 the others have invented names (user's request, placeholders until the real ones)
 and short specialities without «Стоматолог-» (`Терапевт`, `Хирург`…). Photos (2026-11-17, from the user, white background): `assets/img/doctors/<id>.webp`,
 600×800 (3:4 crop of the source, cwebp -q 80); `mix-blend-mode: multiply` on a light tint box turns the white
 background into the box colour, so nothing may be drawn under a photo. Clinic photos in the About collage:
