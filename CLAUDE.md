@@ -192,8 +192,8 @@ mails to it; or Telegram) and add the sending to the `SiteForm.bind` callback in
 The site was switched to Grevitident on 2026-11-03 with only what stom-brest.com gives. Waiting for the
 user: opening hours, legal entity and УНП for the footer, social links, reviews, the real price list (the site
 shows none: an invented one, «от N руб.», is in `data.js prices`, hidden by `PRICES = false` in main.js) and
-figures for "О клинике"; the surgeon's and the orthopedist's real names, all four doctors' photos (Алексей Сайко has initials, Марина
-Сайко a stock photo) and real bios (the two real doctors show none: no invented facts on real people); the nurses and
+figures for "О клинике"; the surgeon's and the orthopedist's real names, all four doctors' photos (all show initials
+for now, user's choice) and real bios (all four still show the invented ones, user's choice); the nurses and
 administrators are off the site since 2026-12-05. The clinic photos are stock from the user (2026-11-17) — replace them
 when the real ones come. The services catalogue (`cats`, `serviceText`, `serviceMore`, `recommend` in
 `data.js`) is still VestMedServis's list — it includes CT (КЛКТ), microscope work, aligners and other
