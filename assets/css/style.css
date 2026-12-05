@@ -351,24 +351,12 @@ a, button, summary, label { -webkit-tap-highlight-color: transparent; }
 .hero__lead { margin: 0; max-width: 548px; color: var(--muted); font-size: var(--fs-xl); line-height: 1.6; }
 .hero__actions { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; }
 .btn--hero { gap: 14px; min-height: 60px; padding: 0 36px; font-size: var(--fs-l); }
-/* the picture's column reaches the right edge of the header's CTA: header content is 1440 px max, hero content 1320 */
+/* the photo reaches the right edge of the header's CTA: header content is 1440 px max, hero content 1320 */
 .hero { container-type: inline-size; }
 .hero__media { flex: 1 1 560px; min-width: 0; min-height: 600px; position: relative; margin-right: calc(min(660px, 50cqw - var(--gutter)) - min(720px, 50cqw - var(--gutter))); }
-/* the tooth with orbits (inline SVG, 2098 × 1254): centred in its column and wider than it, so the rings reach behind
-   the text (z-index 1, above it) and are cut at the screen's edge (.hero overflow-x: clip); the rings keep a 1–1.6 px
-   line at any size (scaled with the drawing they thinned to nothing on a phone) */
-.hero__art { position: absolute; top: 50%; left: 50%; height: min(540px, 92%); aspect-ratio: 2098 / 1254; transform: translate(-50%, -50%); }
-.hero__art-svg { display: block; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.hero__rings path { vector-effect: non-scaling-stroke; stroke-width: 1px; }
-.hero__rings .is-bold { stroke-width: 1.6px; }
-/* the sections on the orbit: a glowing dot exactly on the ring (--x, --y), its name above it (or below, .is-below) on
-   a light pill, so it reads over the rings; a click opens the section */
-.hero__pin { position: absolute; left: var(--x); top: var(--y); display: flex; flex-direction: column-reverse; align-items: center; gap: 6px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: var(--fs-s); font-weight: 700; white-space: nowrap; cursor: pointer; transform: translate(-50%, calc(-100% + 9px)); -webkit-tap-highlight-color: transparent; }
-.hero__pin.is-below { flex-direction: column; transform: translate(-50%, -9px); }
-.hero__pin-dot { flex: none; width: 10px; height: 10px; margin: 4px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 5px rgba(12, 44, 71, .12), 0 0 16px 7px rgba(240, 170, 47, .45); }
-.hero__pin-t { padding: 5px 12px; border-radius: 999px; background: rgba(255, 255, 255, .88); box-shadow: 0 4px 14px rgba(12, 44, 71, .10); transition: color .2s ease; }
-@media (hover: hover) { .hero__pin:hover .hero__pin-t { color: var(--accent-ink); } }
-/* the cards span from the text column to the picture column's right edge (the header CTA), as .hero__media */
+/* leaf shape: big rounding top-left and bottom-right; the doctor stands at 31 % of the picture, 0 % keeps her nearest the middle */
+.hero__img { position: absolute; top: 48px; left: 0; width: 100%; height: calc(100% - 48px); object-fit: cover; object-position: 0% 50%; border-radius: 44% 32px / 50% 32px; }
+/* the cards span from the text column to the photo's right edge (the header CTA), as .hero__media */
 .hero__facts { margin: -64px calc(50cqw - min(720px, 50cqw - var(--gutter))) 0 calc(50cqw - min(660px, 50cqw - var(--gutter))); position: relative; z-index: 2; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 20px; }
 /* the icon sits beside the title and the text runs the card's full width below, so every text fits two lines at ≥1280 px */
 .fact { background: var(--white); border: 1px solid var(--line); border-radius: 24px; padding: 24px; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px 14px; transition: box-shadow .3s ease; }
@@ -389,10 +377,11 @@ a, button, summary, label { -webkit-tap-highlight-color: transparent; }
   .fact:hover { box-shadow: 0 14px 34px rgba(12, 44, 71, .14); }
 }
 
-/* narrower than text + picture side by side: the picture goes under the text, full width */
+/* narrower than text + photo side by side: the photo goes under the text, full width */
 @media (max-width: 1127px) {
   .hero__text { padding-bottom: 48px; }
   .hero__media { min-height: 520px; }
+  .hero__img { top: 0; width: 100%; height: 100%; object-position: 25% 50%; }
 }
 /* tablets: the three cards in one row, not two and one */
 @media (min-width: 641px) and (max-width: 1000px) {
@@ -400,14 +389,15 @@ a, button, summary, label { -webkit-tap-highlight-color: transparent; }
   /* the icon above the title: beside it «Протезирование» didn't fit a third of a tablet */
   .fact { grid-template-columns: minmax(0, 1fr); padding: 20px; }
 }
-/* phone: the tooth comes first, so the first screen is the picture and the title, not a column of text; the three
+/* phone: the photo comes first, so the first screen is the doctor and the title, not a column of text; the three
    cards are one swipeable row (the next one peeks in) */
 @media (max-width: 640px) {
-  /* the text starts over the bottom of the tooth's box (its roots end above the title), so the buttons fit on the
-     first screen */
+  /* the photo's lower part fades to white and the text starts on it, so the buttons fit on the first screen; the shape
+     is an arch, only its dome (rounded bottom corners would show through the fade); 999px radii shrink to half the
+     width, so the dome is a true semicircle, not a stretched ellipse */
   .hero__media { order: -1; min-height: 310px; margin-top: 8px; }
-  /* the orbit's labels don't fit a phone's width (cut at the edges, over the motto): the rings and the tooth only */
-  .hero__pin { display: none; }
+  .hero__img { top: 0; width: 100%; height: 100%; object-position: 0% 18%; border-radius: 999px 999px 0 0; -webkit-mask-image: linear-gradient(to bottom, #000 45%, rgba(0, 0, 0, .15) 78%, transparent 92%); mask-image: linear-gradient(to bottom, #000 45%, rgba(0, 0, 0, .15) 78%, transparent 92%); }
+  /* centred on the arch's axis */
   .hero__text { margin-top: -96px; padding: 0 0 28px; gap: 16px; align-items: center; text-align: center; }
   .hero__title { align-items: center; }
   .hero__actions { align-self: stretch; }
@@ -426,25 +416,26 @@ a, button, summary, label { -webkit-tap-highlight-color: transparent; }
   /* one dot per card, following the swipe (main.js); they fade in as the last card lands */
   .hero__dots { display: flex; justify-content: center; padding-top: 14px; animation: fadeIn .5s ease 1s both; }
 }
-/* low phones (iPhone SE in Safari ~375×553, 360×640 with browser bars): a smaller tooth, so the two buttons are on the
-   first screen; iPhones 12–16 in Safari (~390×660) keep the full one, their buttons end at ~630 px */
+/* low phones (iPhone SE in Safari ~375×553, 360×640 with browser bars): a shorter arch, so the two buttons are on the first
+   screen; iPhones 12–16 in Safari (~390×660) keep the full one, their buttons end at ~630 px */
 @media (max-width: 640px) and (max-height: 650px) {
   .hero__media { min-height: 220px; }
 }
 /* the two buttons share a row: shorter labels' padding, no arrow */
 @media (max-width: 480px) {
-  /* the motto, hand-lettered (user, 2026-11-23), stands right of the tooth's roots under the rings (2026-12-05; on the
-     doctor's photo it was on the light wall). -111 px from the text column puts it there; the column's margin is
+  /* the motto, hand-lettered on the photo's light wall right of the doctor's head (user, 2026-11-23; wider than
+     480 px the wall there is busy with the lamp and instruments). The text
+     column started 310 - 96 = 214 px below the photo's top, so -208 px is 6 px into it, over the arch's edge; its margin is
      35 px smaller than above, so the title stays where it was with the motto in the column */
   .hero__text { margin-top: -61px; }
-  .hero .hero__motto { position: absolute; top: -111px; right: 0; display: flex; flex-direction: column; align-items: center; font-family: var(--f-hand); font-size: var(--fs-2xl); font-weight: 700; line-height: .95; letter-spacing: .02em; text-transform: none; transform: rotate(-6deg); text-shadow: 0 0 6px rgba(255, 255, 255, .9); pointer-events: none; animation: fadeIn .8s ease .4s both; }
+  .hero .hero__motto { position: absolute; top: -208px; right: 0; display: flex; flex-direction: column; align-items: center; font-family: var(--f-hand); font-size: var(--fs-2xl); font-weight: 700; line-height: .95; letter-spacing: .02em; text-transform: none; transform: rotate(-6deg); text-shadow: 0 0 6px rgba(255, 255, 255, .9); pointer-events: none; animation: fadeIn .8s ease .4s both; }
   .hero__actions { flex-wrap: nowrap; gap: 10px; margin-top: 4px; }
   .btn--hero { flex: 1 1 0; min-width: 0; min-height: 54px; padding: 0 12px; font-size: var(--fs-m); white-space: nowrap; }
   .btn--hero .ic { display: none; }
 }
-/* low phones: the smaller tooth leaves the motto no room beside its roots (over the rings, or into the title) */
+/* the shorter arch of low phones (above): the motto 90 px higher with it, 6 px into the photo again */
 @media (max-width: 480px) and (max-height: 650px) {
-  .hero .hero__motto { display: none; }
+  .hero .hero__motto { top: -118px; }
 }
 @media (max-width: 400px) {
   .fact { padding: 20px 16px; gap: 12px; }

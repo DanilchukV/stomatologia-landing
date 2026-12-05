@@ -313,22 +313,9 @@ beside the 19 px one — the same width as the name in both, so nothing moves to
 
 ## Hero
 
-**Since 2026-12-05 the picture is a tooth with orbits, not the doctor's photo** (user: «заменить фото с девушкой на
-первом фото на свг», from `Group 2.svg` in Downloads; then «может чуть меньше эти орбиты? заменила svg» — the second
-file, 2098 × 1254, is the one used). The user's SVG was 1.2 MB: a PNG of the tooth embedded as base64 plus four
-gradient rings, the crown drawn a second time over the rings so their far half passes behind it. On the page it is an
-inline SVG (`.hero__art-svg`) built the same way, the tooth as `assets/img/hero-tooth.webp` (1254 px, 89 KB with
-alpha, encoded by headless Chrome's canvas — no cwebp on the Windows PC; preloaded, it is the first screen's main
-image), the rings as vector paths with `vector-effect: non-scaling-stroke` (1 / 1.6 px at any size — scaled with the
-drawing they vanished on a phone). It is centred in `.hero__media`, `min(540px, 92%)` tall and wider than its column,
-so the rings run behind the text (z-index 1 above them) and are cut at the screen's edge (`.hero` clips).
-The four sections sit on the front ring (`.hero__pin`, a motif from the user's reference image
-`54ae5340….jpg` — a Behance dental concept with labelled dots on an orbit): a glowing dot at a point of the ring
-(`--x`/`--y` in % of the 2098 × 1254 box, taken with `getPointAtLength` where the tooth doesn't cover the ring), the
-section's name on a light pill above or below (`.is-below`), and a click opens the section (`data-act="cat"`). They
-are hidden on phones (cut at the edges, over the motto); there the hand-lettered motto moved from the photo's wall to
-the right of the roots, under the rings, and is hidden on low phones (no room). The doctor's photos (`hero.webp`,
-`hero-1100.webp`) stay for `en.html`, and `og-image.jpg` still shows her. What follows is the photo's history.
+Tried and taken back on 2026-12-05 (user: «Не, верни девушку»): the doctor's photo replaced by a tooth with orbits
+(the user's `Group 2.svg`, an inline SVG with a WebP tooth and vector rings) and the four sections as labelled pins on
+the orbit, a motif from a Behance reference. It is in commit 7de6bf5 if it is wanted again; don't redo it unasked.
 
 The photo's right edge lines up with the header's "Записаться" button (2026-11-19, user's request; before that
 it bled to the window edge, which the user disliked): `.hero` is an inline-size container and `.hero__media` gets a

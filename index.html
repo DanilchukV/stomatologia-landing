@@ -31,18 +31,17 @@
 </script>
 <link rel="preload" href="assets/fonts/nunito-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/nunito-sans-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/img/hero-tooth.webp" as="image" type="image/webp" fetchpriority="high">
 <script>'use strict'; if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
   const h = document.documentElement;
   h.classList.add('reveal-on');
   // deferred scripts have run (or failed) by now: without main.js nothing would ever show the sections
   document.addEventListener('DOMContentLoaded', () => { if (!h.classList.contains('reveal-live')) h.classList.remove('reveal-on'); });
 }</script>
-<link rel="stylesheet" href="assets/css/style.css?v=20261205zh">
-<script src="assets/js/header.js?v=20261205zh" defer></script>
-<script src="assets/js/data.js?v=20261205zh" defer></script>
-<script src="assets/js/form.js?v=20261205zh" defer></script>
-<script src="assets/js/main.js?v=20261205zh" defer></script>
+<link rel="stylesheet" href="assets/css/style.css?v=20261205za">
+<script src="assets/js/header.js?v=20261205za" defer></script>
+<script src="assets/js/data.js?v=20261205za" defer></script>
+<script src="assets/js/form.js?v=20261205za" defer></script>
+<script src="assets/js/main.js?v=20261205za" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Перейти к содержимому</a>
@@ -121,33 +120,7 @@
       </div>
     </div>
     <div class="hero__media">
-      <!-- a tooth with orbits (from the user's «Group 2.svg»): the rings are vector, the tooth a WebP; the crown is drawn
-           again on top of them, so their far half passes behind it -->
-      <div class="hero__art">
-      <svg class="hero__art-svg" viewBox="0 0 2098 1254" fill="none" role="img" aria-label="Здоровый зуб">
-        <defs>
-          <clipPath id="hero-crown"><rect x="573" width="951" height="428"/></clipPath>
-          <linearGradient id="hero-ring-0" x1="15.6972" y1="591.108" x2="2082.03" y2="271.277" gradientUnits="userSpaceOnUse"><stop offset="0.0913461" stop-color="#E2ECEA"/><stop offset="0.475962" stop-color="#F0AA2F"/><stop offset="1" stop-color="#0C2C47"/></linearGradient>
-          <linearGradient id="hero-ring-1" x1="15.9086" y1="585.678" x2="2082.24" y2="265.847" gradientUnits="userSpaceOnUse"><stop stop-color="#F0AA2F"/><stop offset="0.432692" stop-color="#0C2C47"/><stop offset="1" stop-color="#E2ECEA"/></linearGradient>
-          <linearGradient id="hero-ring-2" x1="10.6049" y1="546.538" x2="2087.54" y2="304.99" gradientUnits="userSpaceOnUse"><stop stop-color="#F0AA2F"/><stop offset="0.432692" stop-color="#0C2C47"/><stop offset="1" stop-color="#E2ECEA"/></linearGradient>
-          <linearGradient id="hero-ring-3" x1="11.8446" y1="561.66" x2="2084.13" y2="283.052" gradientUnits="userSpaceOnUse"><stop stop-color="#F0AA2F"/><stop offset="0.432692" stop-color="#0C2C47"/><stop offset="1" stop-color="#E2ECEA"/></linearGradient>
-        </defs>
-        <image href="assets/img/hero-tooth.webp" x="439" width="1254" height="1254"/>
-        <g class="hero__rings">
-          <path d="M1132.62 508.179C1499.61 451.375 2395.09 177.817 1956.98 220.369C1409.33 273.56 -470.44 558.212 126.81 583.169C382.624 593.859 765.633 564.982 1132.62 508.179Z" stroke="url(#hero-ring-0)"/>
-          <path d="M1132.83 502.749C1499.82 445.945 2395.3 172.387 1957.19 214.94C1409.54 268.13 -470.229 552.782 127.021 577.739C382.835 588.429 765.844 559.553 1132.83 502.749Z" class="is-bold" stroke="url(#hero-ring-1)"/>
-          <path d="M1129.87 505.859C1498.74 462.959 2403.91 223.423 1964.5 249.395C1415.24 281.861 -473.943 495.301 121.938 542.801C377.166 563.147 760.992 548.759 1129.87 505.859Z" stroke="url(#hero-ring-2)"/>
-          <path d="M1130.2 500.995C1498.25 451.513 2399 195.846 1960.12 229.663C1411.53 271.935 -473.541 519.088 123.093 555.936C378.644 571.719 762.152 550.478 1130.2 500.995Z" class="is-bold" stroke="url(#hero-ring-3)"/>
-        </g>
-        <image href="assets/img/hero-tooth.webp" x="439" width="1254" height="1254" clip-path="url(#hero-crown)"/>
-      </svg>
-        <!-- the four sections on the orbit (a motif from the user's reference); x/y are the ring's points in the
-             drawing's 2098 × 1254 box, a click opens the section -->
-        <button type="button" class="hero__pin is-below" style="--x: 18.92%; --y: 46.41%" data-act="cat" data-cat="treat"><span class="hero__pin-dot"></span><span class="hero__pin-t">Лечение зубов</span></button>
-        <button type="button" class="hero__pin" style="--x: 26.12%; --y: 33.81%" data-act="cat" data-cat="ortho"><span class="hero__pin-dot"></span><span class="hero__pin-t">Ортодонтия</span></button>
-        <button type="button" class="hero__pin" style="--x: 75.88%; --y: 21.05%" data-act="cat" data-cat="prost"><span class="hero__pin-dot"></span><span class="hero__pin-t">Протезирование</span></button>
-        <button type="button" class="hero__pin is-below" style="--x: 73.64%; --y: 33.17%" data-act="cat" data-cat="surgery"><span class="hero__pin-dot"></span><span class="hero__pin-t">Хирургия и&nbsp;имплантация</span></button>
-      </div>
+      <picture><source media="(max-width: 480px)" srcset="assets/img/hero-1100.webp"><img class="hero__img" src="assets/img/hero.webp?v=3" alt="Стоматолог в кабинете клиники" fetchpriority="high"></picture>
     </div>
   </div>
   <div class="hero__facts">
