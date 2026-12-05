@@ -656,7 +656,8 @@ isolate` on `.about__ph` keeps Safari from drawing the zoomed photo past the cor
   desktop does, shortened the page, so closing the screen showed «Наши врачи» for a moment before the list came back —
   user, 2026-12-05: «скачут разделы»). The top bar and the bottom bar are set off by soft shadows, not 1 px lines
   (user: «не очень нравятся эти прямые границы»). Measured at 3x and 1.25x the same day (user: «криво»): the «‹» is
-  1 px right of the circle's centre, where it looks centred (its weight is in the tip), and the ✕ of «Сбросить всё»
+  16 px (whole pixels at 125 % too), moved .27 px right so its drawing sits exactly in the circle (a 1 px «optical»
+  shift looked off to the user: «она не стоит в центре»), and the ✕ of «Сбросить всё»
   has `margin: -1.5px 0 0 -2.5px` — it sat 0.7 px under the capitals' middle and its empty sides pushed the label right.
   The screen takes one history entry (`openScreen`: `pushState({ svcScreen: true })`; tabs inside take none), so the
   phone's «Назад» / the iOS edge swipe closes it (`popstate`). Closing that should then go somewhere («К записи», the

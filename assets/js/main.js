@@ -530,7 +530,7 @@
     // phones only (style.css): the screen's top bar — back, the section's name, the sections as tabs
     return `
       <div class="svc-scr">
-        <div class="svc-scr__top"><button type="button" class="svc-scr__back" data-act="cat-close" aria-label="Назад">${icon('i-prev', 18, 2.4)}</button><span class="svc-scr__t" id="svc-scr-t"></span></div>
+        <div class="svc-scr__top"><button type="button" class="svc-scr__back" data-act="cat-close" aria-label="Назад">${icon('i-prev', 16, 2.6)}</button><span class="svc-scr__t" id="svc-scr-t"></span></div>
         <div class="svc-scr__tabs" role="group" aria-label="Разделы">${D.cats.map((c) => `<button type="button" class="chip svc-scr__tab" aria-pressed="false" data-act="cat-tab" data-cat="${c.id}">${esc(c.tab.replace(/\u00ad/g, ''))}</button>`).join('')}</div>
       </div>
       <div class="svc-panel" id="svc-panel">

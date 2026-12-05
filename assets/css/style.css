@@ -773,8 +773,9 @@ a, button, summary, label { -webkit-tap-highlight-color: transparent; }
      («Назад» as a word left «Хирургия и имплантация» cut and pressed against it — user, 2026-12-05) */
   .svc-scr__top { display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; align-items: center; gap: 12px; min-height: 60px; padding: 0 var(--gutter); }
   .svc-scr__back { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: var(--tint); color: var(--ink); cursor: pointer; -webkit-tap-highlight-color: transparent; }
-  /* a «<» looks left of centre (its weight is in the tip): 1 px right puts it in the middle by eye, measured at 3x */
-  .svc-scr__back .ic { display: block; transform: translateX(1px); }
+  /* the «<» is drawn 0.4 units left of its box's middle (x 8.6-14.6 of 24): .27 px puts it exactly in the circle;
+     16 px in 40 lands on whole pixels at 125 % too (1 px «optical» right looked off to the user, 2026-12-05) */
+  .svc-scr__back .ic { display: block; transform: translateX(.27px); }
   .svc-scr__t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; font-family: var(--f-head); font-weight: 700; font-size: var(--fs-l); }
   .svc-scr__tabs { display: flex; gap: 8px; overflow-x: auto; padding: 2px var(--gutter) 12px; scrollbar-width: none; }
   .svc-scr__tabs::-webkit-scrollbar { display: none; }
