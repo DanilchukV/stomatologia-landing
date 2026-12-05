@@ -37,7 +37,7 @@
       prev = t;
       t = t.replace(SHORT_RE, '$1$2 ')
         .replace(/(\S) (ли|же|бы|ль)(?=[\s.,!?:;)]|$)/g, '$1 $2')
-        .replace(/(\S) ([—–])/g, '$1 $2')
+        .replace(/(\S) ([—–]|-(?= ))/g, '$1 $2')
         .replace(/(^|[^\d-])(\d+) (?=[а-яёА-ЯЁ%])/g, '$1$2 ')
         .replace(/(^|[\s(«])(г|ул|д|т|им|см|пр)\. /g, '$1$2. ');
     } while (t !== prev);
@@ -300,8 +300,8 @@
 
   // one step at a time; a step opens once the one before it has an answer
   const HSTEPS = [
-    ['Выберите зуб', 'Нажмите на зуб, который беспокоит, — он подсветится. Если вопрос не про один зуб, выберите вариант под схемой.'],
-    ['Что беспокоит?', 'Выберите один вариант — тот, что ближе всего к вашей ситуации.']
+    ['Выберите зуб', 'Нажмите на зуб, который беспокоит, - он подсветится. Если вопрос не про один зуб, выберите вариант под схемой.'],
+    ['Что беспокоит?', 'Выберите один вариант - тот, что ближе всего к вашей ситуации.']
   ];
   const canStep = (k) => k === 1 || (k === 2 ? state.tooth !== null || state.skipTooth : k === 3 && !!currentSymptom());
   const toothShort = () => (state.tooth !== null ? `Зуб ${qn(state.tooth)} · ${D.toothNames[state.tooth]}`
@@ -366,7 +366,7 @@
     jaw.classList.toggle('is-jaw', s.scope === 'jaw');
     $$('.tooth', jaw).forEach((b) => b.setAttribute('aria-pressed', +b.dataset.tooth === tooth));
     $('#tooth-hint').textContent = glue(tooth !== null
-      ? `Выбран зуб ${qn(tooth)} — ${D.toothNames[tooth]}, ${tooth <= 16 ? 'верхняя' : 'нижняя'} челюсть, ${sideOf(tooth) === 'справа' ? 'правая' : 'левая'} сторона`
+      ? `Выбран зуб ${qn(tooth)} - ${D.toothNames[tooth]}, ${tooth <= 16 ? 'верхняя' : 'нижняя'} челюсть, ${sideOf(tooth) === 'справа' ? 'правая' : 'левая'} сторона`
       : s.scope === 'jaw' ? 'Выбран вопрос по всей челюсти' : jaw.classList.contains('is-zoom') ? 'Двигайте схему пальцем и нажмите на зуб' : 'Нажмите на зуб на схеме');
 
     // symptom chips: the set depends on scope, and "wisdom tooth" only shows for a wisdom tooth
@@ -395,7 +395,7 @@
     const book = $('.helper__book', helper);
     book.hidden = step !== 3;
     book.setAttribute('aria-disabled', !chosen);
-    $('#helper-info').textContent = glue(step === 1 ? (toothShort() || 'Зуб можно не выбирать — есть варианты под схемой')
+    $('#helper-info').textContent = glue(step === 1 ? (toothShort() || 'Зуб можно не выбирать - есть варианты под схемой')
       : step === 2 ? (sym ? sym.label : 'Выберите один вариант')
         : chosen ? 'Врач: ' + docTitle(docById(chosen)) : 'Выберите врача, чтобы записаться');
   }
@@ -428,7 +428,7 @@
         ${pick ? `<span class="hint__doc-tick">${icon('i-check', 14, 3)}</span>` : ''}
       </${pick ? 'button' : 'div'}>`).join('');
     const svcs = rec.svcs.length ? `<div class="hint__sec"><span class="caps">Вероятно понадобится</span><ul class="bullets bullets--md">${rec.svcs.map((n) => `<li><span>${esc(glue(n))}</span></li>`).join('')}</ul></div>` : '';
-    return `${WISDOM.includes(state.tooth) && sym.id !== 'wisdom' ? `<p class="hint__note">${glue('Это зуб мудрости — возможно, понадобится консультация хирурга.')}</p>` : ''}
+    return `${WISDOM.includes(state.tooth) && sym.id !== 'wisdom' ? `<p class="hint__note">${glue('Это зуб мудрости - возможно, понадобится консультация хирурга.')}</p>` : ''}
       <div class="hint__answer"><span class="caps">Вам к&nbsp;врачу</span><span class="hint__answer-v">${esc(rolesText(sym))}</span>${pick ? '<span class="hint__pick-note">Выберите, к&nbsp;кому записаться</span>' : ''}<div class="hint__docs">${docs}${docList.length === 1 ? VISIT : ''}</div></div>
       <div class="hint__more">
         <div class="hint__row"><span class="hint__k">Направление</span><span class="hint__v">${esc(glue(cat.name))}</span></div>
@@ -499,7 +499,7 @@
     // unseen (user, 2026-11-23: «почему одна, если я выбрала две?»). No doctor step (user, 2026-11-24): the section's
     // doctor is picked automatically, and «К записи» goes straight on to the booking form
     const n = state.cart.length;
-    $('#svc-nav-info').textContent = glue(n ? 'Выбрано ' + n + ' ' + servicesWord(n) : 'Можно не выбирать — поможем по телефону');
+    $('#svc-nav-info').textContent = glue(n ? 'Выбрано ' + n + ' ' + servicesWord(n) : 'Можно не выбирать - поможем по телефону');
     // a service ticked: «Выбрать ещё услугу» beside «К записи» opens the sections' menu (user, 2026-11-23)
     $('.svc-nav__more', svcOpenBox).hidden = !n;
   }
@@ -614,7 +614,7 @@
     said(hits.length ? `${['Найдена', 'Найдено', 'Найдено'][k]} ${hits.length} ${['услуга', 'услуги', 'услуг'][k]}` : 'Ничего не нашлось', hits.length > 0);
     findBox.innerHTML = hits.length
       ? `<div class="svc-hits" id="svc-list" role="listbox" aria-label="Найденные услуги">${hits.map((x, i) => `<button type="button" class="svc-hit" id="svc-hit-${i}" role="option" aria-selected="false" tabindex="-1" data-act="svc-go" data-svc="${esc(x.n)}"><span class="svc-hit__t"><span class="svc-hit__n">${esc(glue(x.n))}</span><span class="svc-hit__c">${esc(glue(x.c.name))}</span></span>${priceHTML(x.n, 'svc-hit__p')}</button>`).join('')}</div>`
-      : `<p class="svc-find__none">${glue('Ничего не нашлось. Попробуйте другое слово или позвоните — подскажем.')}</p>`;
+      : `<p class="svc-find__none">${glue('Ничего не нашлось. Попробуйте другое слово или позвоните - подскажем.')}</p>`;
   }
   // the keyboard (user, 2026-11-23): ↓/↑ walk the hits (round), Enter picks the marked one or the first, Esc clears
   let findIdx = -1;
@@ -827,7 +827,7 @@
     }).join('') + vs.filter((v) => !BOOKABLE.includes(v.doc.role)).map(visitHTML).join('');
     $$('.book-pick__doc', picksBox).forEach((b) => b.setAttribute('aria-pressed', vs.some((x) => x.id === b.dataset.id)));
     const rebuilt = mount(slotsBox, visitsKey() + '#slots', () => `<ul class="visits book__slots">${slots}</ul>${bookEmpty()
-      ? `<p class="book__empty">${glue('Можно не выбирать — администратор поможет подобрать по телефону.')}</p><button type="button" class="add-svc" data-act="add-svc">${PLUS}Добавить услугу</button>`
+      ? `<p class="book__empty">${glue('Можно не выбирать - администратор поможет подобрать по телефону.')}</p><button type="button" class="add-svc" data-act="add-svc">${PLUS}Добавить услугу</button>`
       : `<div class="book__list-acts"><button type="button" class="book__reset book__reset--list" data-act="cart-reset">${icon('i-close', 14, 2.6)}Сбросить всё</button><button type="button" class="add-svc" data-act="add-svc">${PLUS}<span class="add-svc__l">Добавить ещё услугу</span><span class="add-svc__s">Ещё услуга</span></button></div>`}`);
     // a doctor coming or going, a services list opening or closing: the form glides, clipped at its growing edge.
     // A service ticked in an open list grows its doctor's card: then the list under the cards slides down with the
