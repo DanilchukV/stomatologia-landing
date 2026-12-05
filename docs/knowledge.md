@@ -675,12 +675,13 @@ isolate` on `.about__ph` keeps Safari from drawing the zoomed photo past the cor
   «Показать ещё» keeps the view where it is (2026-12-05, user: «не нужно наверх свайпать»): the list is rebuilt, and
   Chrome's scroll anchoring held the button in place, so the view followed it to the end of the longer list and the
   new rows were above; the handler puts the scroll (the screen's, or the page's on desktop) back as it was.
-  «Свернуть» folds smoothly (same day, user: «как-то плавно … сейчас пытается вверх поднять» — it dropped the rows at
-  once and glided up to «Отметьте услуги»): `foldServices()` shrinks the list's clipped height to the bottom of its
-  first rows over 320 ms with scroll anchoring off, and the view stays where it is — the mirror of «Показать ещё»
-  (user: «пусть просто свернется нормально, так же как и опустилось»; a first try kept the button under the finger by
-  scrolling up as much, which slid all the rows and looked wrong). Where nothing is left below to scroll to, the view
-  eases back to where it was before «Показать ещё».
+  «Свернуть» (`foldServices()`, settled 2026-12-05 after three tries): the view glides to the top of the section
+  first — the screen's own top on phones (`glideTo(0, …, svcOpenBox)`; `glideTo` takes a scrolling element now), the
+  list under the stuck tab bar on desktop, as on opening — and only then the rows past the first ones go, below the
+  screen by then, so nothing shrinks in view (user: «при кнопке свернуть на самый верх будет тогда раздела, без
+  этого сжатия услуг»). Tried and dropped the same day: dropping the rows at once and gliding up after (a jerk: «как-то
+  плавно … сейчас пытается вверх поднять»), folding them with the button kept under the finger (all the rows slid),
+  folding them with the view kept still («свернется нормально, так же как и опустилось», then not wanted either).
   Before that (2026-11-20 → 12-05): with a section open, the sections hid behind **one button** on phones (same day: first a side rail of photo
   tiles beside the panel, which the user asked for and then replaced with «кнопку открыть разделы»): the sticky bar
   is `.svc-bar__toggle` «Разделы · <current section>» with a chevron; a tap (`state.barOpen`) drops the list down

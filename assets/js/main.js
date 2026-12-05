@@ -1066,32 +1066,16 @@
     const gap = parseFloat(getComputedStyle($('.services__in')).rowGap) || 0;
     return $('.svc-find').getBoundingClientRect().bottom + gap - (hdr.getBoundingClientRect().bottom + 10);
   }
-  // «Свернуть» mirrors «Показать ещё» (user, 2026-12-05: «пусть просто свернется нормально, так же как и опустилось»):
-  // the view stays where it is and the rows past the first ones fold away under it, the list's clipped height
-  // shrinking to the bottom of its first rows. Scroll anchoring is off meanwhile, or it moves the view with the rows;
-  // the list is rebuilt folded at the end, which looks the same
+  // «Свернуть» (user, 2026-12-05: «на самый верх будет тогда раздела, без этого сжатия услуг»): the view glides to the
+  // top of the section first, and only then the rows past the first ones go — below the screen by then, so nothing
+  // shrinks in view. Phones: the screen's own top; desktop: the list under the stuck tab bar, as on opening a section
   function foldServices() {
     const cat = catById(state.cat);
     const hiddenActive = cat.items.some((n, k) => k >= SVC_LIMIT && state.svcOpen === n);
-    const list = $('#svc-list');
-    const scroller = svcScreen() ? svcOpenBox : document.documentElement;
-    const top = list.getBoundingClientRect().top;
-    const h1 = list.offsetHeight;
-    const h0 = Math.max(0, ...$$('.svc-row', list).filter((r) => cat.items.indexOf(r.dataset.svc) < SVC_LIMIT).map((r) => r.getBoundingClientRect().bottom - top));
-    scroller.style.overflowAnchor = 'none';
-    list.style.overflow = 'hidden';
-    const done = () => {
-      list.style.height = list.style.overflow = '';
-      set({ svcAll: false, svcOpen: hiddenActive ? null : state.svcOpen });
-      scroller.style.overflowAnchor = '';
-    };
-    if (reduceMotion.matches || h1 - h0 < 2) { done(); return; }
-    const t0 = performance.now(), dur = 320;
-    (function step(now) {
-      const k = Math.min(1, (now - t0) / dur);
-      list.style.height = h1 + (h0 - h1) * (1 - Math.pow(1 - k, 3)) + 'px';
-      if (k < 1) requestAnimationFrame(step); else done();
-    })(t0);
+    const done = () => set({ svcAll: false, svcOpen: hiddenActive ? null : state.svcOpen });
+    if (svcScreen()) { glideTo(0, 450, done, svcOpenBox); return; }
+    const shift = $('#pick-svc').getBoundingClientRect().top - (hdr.getBoundingClientRect().bottom + 10 + $('.svc-bar').offsetHeight + 16);
+    glideTo(window.scrollY + shift, 500, done);
   }
   // phones (user, 2026-12-05: «как в приложении … раздел как раздел»): an open section is a screen of its own over the
   // page (style.css .has-svc-screen), sliding in from the right; the page under it doesn't move. It takes a history
@@ -1458,13 +1442,15 @@
     if (spyHold !== null) onScroll();
   }
   function releaseSpy() { spyHold = null; onScroll(); }
-  // the page glides to y: a slow start and a soft landing; a wheel turn or a touch stops it
-  // done: called when it ends, also when stopped or not needed
-  function glideTo(y, dur, done) {
-    const from = window.scrollY;
+  // the page (or `box`, a scrolling element) glides to y: a slow start and a soft landing; a wheel turn or a touch
+  // stops it. done: called when it ends, also when stopped or not needed
+  function glideTo(y, dur, done, box) {
+    const get = () => (box ? box.scrollTop : window.scrollY);
+    const put = (v) => { if (box) box.scrollTop = v; else window.scrollTo(0, v); };
+    const from = get();
     const to = Math.max(0, Math.round(y));
     if (Math.abs(to - from) < 2) { if (done) done(); return; }
-    if (reduceMotion.matches) { window.scrollTo(0, to); if (done) requestAnimationFrame(done); return; }
+    if (reduceMotion.matches) { put(to); if (done) requestAnimationFrame(done); return; }
     const ease = (t) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
     let stopped = false;
     const stop = () => { stopped = true; };
@@ -1473,7 +1459,7 @@
     const t0 = performance.now();
     (function step(now) {
       const p = stopped ? 1 : Math.min(1, (now - t0) / dur);
-      if (!stopped) window.scrollTo(0, Math.round(from + (to - from) * ease(p)));
+      if (!stopped) put(Math.round(from + (to - from) * ease(p)));
       if (p < 1) { requestAnimationFrame(step); return; }
       window.removeEventListener('wheel', stop);
       window.removeEventListener('touchstart', stop);
