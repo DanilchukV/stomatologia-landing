@@ -461,7 +461,9 @@
   }
   function renderServices() {
     const cat = catById(state.cat);
-    $('#svc-grid').hidden = !!cat;
+    // phones keep the list of sections under the section's screen: hidden, it shortened the page there, and closing
+    // the screen showed the doctors for a moment before the list came back (user, 2026-12-05: «скачут разделы»)
+    $('#svc-grid').hidden = !!cat && !swipeMedia.matches;
     svcOpenBox.hidden = !cat;
     document.documentElement.classList.toggle('has-svc-screen', !!cat && swipeMedia.matches);
     // the tab bar stays above the grid too, with «Все разделы» chosen; on phones the grid is a list of rows already,

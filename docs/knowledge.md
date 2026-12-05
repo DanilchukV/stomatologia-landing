@@ -652,7 +652,12 @@ isolate` on `.about__ph` keeps Safari from drawing the zoomed photo past the cor
   «К записи» with the count and «Сбросить всё» stick at the bottom (`.svc-nav` sticky, and pushed down by
   `margin-top: auto` in a flex column when a section is shorter than the screen; the panel's `overflow: hidden` is
   lifted there, or sticky doesn't work); «Ещё услуга» is hidden there, the tabs do its job; the corner «Ваша запись»
-  hides while the screen is open. The page under it never moves.
+  hides while the screen is open. The page under it never moves: the list of sections stays there too (hiding it, as
+  desktop does, shortened the page, so closing the screen showed «Наши врачи» for a moment before the list came back —
+  user, 2026-12-05: «скачут разделы»). The top bar and the bottom bar are set off by soft shadows, not 1 px lines
+  (user: «не очень нравятся эти прямые границы»). Measured at 3x and 1.25x the same day (user: «криво»): the «‹» is
+  1 px right of the circle's centre, where it looks centred (its weight is in the tip), and the ✕ of «Сбросить всё»
+  has `margin: -1.5px 0 0 -2.5px` — it sat 0.7 px under the capitals' middle and its empty sides pushed the label right.
   The screen takes one history entry (`openScreen`: `pushState({ svcScreen: true })`; tabs inside take none), so the
   phone's «Назад» / the iOS edge swipe closes it (`popstate`). Closing that should then go somewhere («К записи», the
   helper's «Записаться» opened from the screen) waits for the slide-out and the history step (`closeScreen(then)`),
