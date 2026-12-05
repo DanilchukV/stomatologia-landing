@@ -1487,12 +1487,11 @@ html:has(.helper[open]) { overflow: hidden; }
 .faq__ic .ic { display: block; transition: transform .25s var(--ease-out); }
 .faq__short { display: none; }
 /* hover (a mouse only): a closed question invites a click — a Yellow outline and a soft shadow, the question in Orange,
-   the circle Yellow with its arrow dipping a little; nothing moves or changes size */
+   the circle Yellow with its arrow still centred (it dipped 2 px until 2026-12-05: user, «почему не ровно?»); nothing moves */
 @media (hover: hover) {
   .faq:not([open]):hover { border-color: var(--accent); box-shadow: 0 10px 26px rgba(12, 44, 71, .10); }
   .faq:not([open]) summary:hover .faq__q { color: var(--accent-ink); }
   .faq:not([open]) summary:hover .faq__ic { background: var(--accent); }
-  .faq:not([open]) summary:hover .faq__ic .ic { transform: translateY(2px); }
 }
 .faq[open]:not(.is-closing) summary .faq__ic { transform: rotate(180deg); background: var(--ink); color: var(--white); }
 .faq__a { margin: 0; padding: 0 24px 26px 0; color: var(--ink-2); font-size: var(--fs-l); line-height: 1.65; max-width: 720px; text-wrap: pretty; }
