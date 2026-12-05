@@ -76,15 +76,15 @@ Screens up to 480 px get `hero-1100.webp` (2026-11-24, 29 KB instead of 61): the
 draws the 16:9 picture about 550 px wide, and 1100 is 2× of that. Same `<picture>` way as the clinic photos.
 
 Search engines (2026-11-24, site review): `<link rel="canonical">` to the Pages URL and a schema.org `Dentist` block
-(JSON-LD in `<head>`: name, address, both phones, the og image). It carries the site's current, invented address and
-phones; no opening hours yet — update it together with the page when the real data and a domain come.
+(JSON-LD in `<head>`: name, address, both phones, the og image). It carries the real address and phones (since
+2026-12-05); no opening hours yet — update it together with the page when they and a domain come.
 
 ## Typography (line breaks)
 
 Russian rules, applied on 2026-11-03 to every visible text: short words (prepositions, conjunctions,
 pronouns, «не», «что», «как»…) are glued to the next word with `&nbsp;`; «ли», «же», «бы» and a dash
 to the previous word; a number to the word after it («6&nbsp;месяцев», «от&nbsp;3 до&nbsp;6»);
-«г.&nbsp;Брест», «ул.&nbsp;Липовая,&nbsp;18», «офис&nbsp;4», «Шаг&nbsp;2». In `index.html` these
+«г.&nbsp;Брест», «ул.&nbsp;Воровского&nbsp;27», «офис&nbsp;150», «Шаг&nbsp;2». In `index.html` these
 are literal `&nbsp;`; texts the script renders go through `glue()` in `main.js`, which applies the same
 rules (data.js stays plain). Phone numbers never break: `a[href^="tel:"]`, `.tel-text` and `.nowrap` are `nowrap`.
 CSS: headings and `summary` use `text-wrap: balance`, paragraphs `pretty`. When adding copy, write
@@ -554,7 +554,7 @@ isolate` on `.about__ph` keeps Safari from drawing the zoomed photo past the cor
   opened row grows only its column — in the shared grid it stretched the row beside it and left a gap under it.
   In one column (container query, < 852 px) the columns dissolve and the rows' `order` keeps their sequence.
 
-- The six cards open a panel (the grid is hidden while it is open); the sticky bar switches
+- The section cards open a panel (the grid is hidden while it is open); the sticky bar switches
   categories. The list shows 6 services with "Показать ещё". The cards have no numbers or chevron
   buttons since 2026-11-18 (user's request). Compact since 2026-11-19 (user: all six should fit one screen):
   a 124 px photo strip, 23 px titles, three columns from ~1000 px; the 2-line title reserve that keeps descriptions
@@ -604,15 +604,22 @@ isolate` on `.about__ph` keeps Safari from drawing the zoomed photo past the cor
   (2026-11-23, user: «над 3 шагом пусть мигает и с подписью „ваша запись“»): its circle pulses Yellow and a Yellow
   «Ваша запись» (no number, the user's choice) stands above it, its left edge on the circle's left edge (phones: on
   the item's right edge, aligned with the circle it stuck 37 px out of the steps bar at 390); gone on step 3 and with an empty booking.
-- "Консультация специалистов" needs a specialist: its checkbox opens the row to choose one
-  (therapist / orthopedist / surgeon / orthodontist), only one at a time. The row's name stays «Консультация
-  специалистов» (until 2026-11-22 it added « · ортопед»; user: the chosen chip already says it).
+- **Four sections, by the licence** (2026-12-05, user: «делаем 4 раздела»): the clinic's licence lists only
+  therapeutic, orthopedic, surgical and orthodontic dentistry, so the sections are «Лечение зубов», «Протезирование»,
+  «Хирургия и имплантация», «Ортодонтия». «Эстетическая стоматология» was spread over them (restoration and whitening →
+  treatment, veneers → prosthetics); «Консультация и диагностика» went: each section starts with its own doctor's
+  consultation, and the X-ray, CBCT, teleradiography, intraoral scan and photo protocol services were dropped (no X-ray
+  in the licence) — the helper's «Нужен снимок или 3D-томография» answer and texts promising an in-house scan too.
+  Their photos (`diag*`, `aesthetic*`) stay only for `en.html`. With it went the diagnostics logic: «Консультация
+  специалистов» with a specialist chip (`CONSULT_SUBS`, `svc-sub`), a section whose doctor follows the ticked
+  consultation (`catRoles`) and a «Диагностика · без записи к врачу» group without a doctor — all in git history
+  (before commit «Services: four sections»). The cards are 2 × 2 above 640 px (a 3-column grid left the fourth alone).
 - Expanding rows animate `grid-template-rows: 0fr → 1fr`; the collapsed content also gets
   `visibility: hidden`, so links and buttons inside it are out of the tab order.
 - Photos: `assets/img/services/<category>.webp` (1600 px) and `-800.webp`. Since 2026-11-19 they are the user's
   new pictures (folder «врачи и клиника» on the user's desktop, 1672 × 941 PNG → cwebp -q 80 -m 6 -sharp_yuv, resized;
   the 2026-10-21 ones were the design's). Cards: a 176 px strip that bleeds to the
-  card edges and fades into the card; the `<img>` is lazy, so the six photos don't load with the page.
+  card edges and fades into the card; the `<img>` is lazy, so the photos don't load with the page.
   Screens up to 640 px show the card photo as a 76 × 64 thumbnail and get `-360.webp` (2026-11-24, made from the 1600 px
   ones, ~10 KB) through `<picture>`: the card's `sizes` says 100vw there, so a 3× phone took the 1600 px file. The
   phone tab list of an open category (44 px thumbnails) uses `-360` too, the same files the cards already loaded.
@@ -622,7 +629,7 @@ isolate` on `.about__ph` keeps Safari from drawing the zoomed photo past the cor
   (`.svc-panel__photo[data-cat=…]`). On phones the photo becomes a band above the text, which would
   otherwise sit on a bright part of the picture.
 - Phones (≤ 640, 2026-11-20, user: «разделы нужно как-то уменьшить, чтобы было удобно выбрать сразу, без скрола»,
-  «тексты скрываем»): the six sections are rows — a 76 × 64 photo at the side, the name, a chevron — with the
+  «тексты скрываем»): the sections are rows — a 76 × 64 photo at the side, the name, a chevron — with the
   descriptions hidden (1660 → 532 px, about one screen). The open section's head is a 150 px photo band with the
   name and the count over its faded part (493 → 218 px); its «Все разделы» and description are hidden (the bar
   above has «Все разделы»). The panel nav puts «Выбрано N» and «Сбросить всё» in one row, the buttons under it.
@@ -632,7 +639,7 @@ isolate` on `.about__ph` keeps Safari from drawing the zoomed photo past the cor
   tiles beside the panel, which the user asked for and then replaced with «кнопку открыть разделы»): the sticky bar
   is `.svc-bar__toggle` «Разделы · <current section>» with a chevron; a tap (`state.barOpen`) drops the list down
   over the panel (fade + 8 px slide; a bar not yet stuck is first glided up to where it sticks, or at 360×640 the list
-  opened below the screen): «Все разделы» and the six sections, each with its 44 px photo (`.svc-bar__ph`,
+  opened below the screen): «Все разделы» and the sections, each with its 44 px photo (`.svc-bar__ph`,
   hidden wider). Choosing one, a tap outside or Esc closes it. The long tab names in `data.js` carry soft hyphens
   (U+00AD, invisible in the editor — added for the rail; harmless in the chips and the list).
   **No jumps** (user: «не очень нравится скакание … не будем централизировать … плавные переходы»): on phones
@@ -656,28 +663,14 @@ Until then the whole booking had one doctor (`docPick`): ticking caries in «Л�
 «свой врач на раздел»: one request, inside it the services grouped by doctor.
 - `state.picks[cat id]` — each section's doctor (step 2; set automatically on opening, kept once chosen). A ticked
   service (`cart` item `{n, cat, cid}`) goes to its section's doctor (`itemDoc`), so changing the doctor in step 2
-  moves the section's services with it. Two sections with the same doctor (treatment and aesthetics → therapist)
-  make one group. Diagnostics without a consultation have no doctor: a «Диагностика · без записи к врачу» group, last.
-  Step 2 of «Диагностика» says the same while no consultation is ticked (user, 2026-11-20): the title «Врач не
-  нужен», a dashed card «Диагностика · без записи к врачу» in place of the doctors (not a choice), and a note that a
-  doctor is needed only with a consultation.
-- A service is one per booking (user, 2026-11-20): `inCart` goes by the name only, so «Консультация терапевта»
-  ticked in «Лечение зубов» shows ticked in «Диагностика» (as «Консультация специалистов» with «Терапевт» chosen) and the other way
-  round, unticking it in either takes it out, and «Выбрано N» counts it in both. Before, it could be booked twice.
-  Diagnostics' step 2 counts a consultation ticked in treatment too (`catRoles`), or it said «Врач не нужен» next to
-  a row showing the therapist consultation ticked (found 2026-11-20).
-- Each consultation goes to a doctor of its speciality (2026-11-22): diagnostics' doctor is the one picked there if
-  the speciality matches, else the first of that role (`itemDoc`). Before, with a therapist consultation ticked in
-  treatment, an orthopedist one from diagnostics also went to the therapist. Diagnostics' pick follows its
-  consultations (`set()`): when they are gone (a ✕, «Сбросить всё») so is the doctor, and step 3 adds no doctor
-  where step 2 said «Врач не нужен».
+  moves the section's services with it. Two sections with the same doctor would make one group (none since the
+  four licence sections, 2026-12-05: one role each).
+- A service is one per booking (user, 2026-11-20): `inCart` goes by the name only.
 - After sending (`state.sent`), any new choice — a service, a consultation, a doctor anywhere — starts a new booking
   with just that choice (`NEW_BOOKING` in `main.js`; name and phone stay). Before, the choices joined the sent
   booking, which step 3 couldn't send again.
   Code review (2026-11-22): unticking one of the sent booking's ticks (they still show) only clears it, it doesn't book
-  that service anew (`isTicked`); going from step 2 to step 3 after sending adds no doctor to the sent booking.
-- A consultation chip pressed in diagnostics takes out only that consultation (it took the section's other one too);
-  when diagnostics loses its doctor, a doctor booked alone from its step 2 goes as well (`extra` with `cid: 'diag'`).
+  that service anew; going from step 2 to step 3 after sending adds no doctor to the sent booking.
 - `state.extra` — doctors booked without services: a doctor card's «Записаться», the helper's «Записаться», a tile
   of the booking form, or going from step 2 to step 3 with none of the section's services ticked (then `cid` marks the
   section, and picking another doctor there replaces it instead of adding a second one).
@@ -690,15 +683,14 @@ Until then the whole booking had one doctor (`docPick`): ticking caries in «Л�
   never clears it; the same doctor again gets a second reason, not a second group. «Повод», not «Жалоба»: some
   answers are wishes («Хочу белее»). The helper's «Вероятно понадобится» services are not added on purpose — a guess
   the visitor didn't choose. When delivery is added, the reasons go into the request.
-- «+ Добавить ещё услугу» (step 3, booking form, corner list) first opens a menu of the six sections under the button
+- «+ Добавить ещё услугу» (step 3, booking form, corner list) first opens a menu of the sections under the button
   (`openCatMenu`, a floating card with photos; a scroll, a click elsewhere or Escape closes it), and the chosen section
   opens at its step 1 (since 2026-11-23, user: «сначала дадим выбрать категорию, чтобы человек сразу не переносился
   во все разделы»; before, it closed the open section and scrolled to all the sections).
 - «Услуги врача» on each doctor's card (2026-11-22, user: add a service of exactly this doctor, e.g. in the booking
   form): it opens that doctor's services under the list (`pickerHTML`, `state.addFor`): the sections of their
-  speciality grouped by section, plus their own consultation (`docServices`). A chip adds the service with that doctor
-  (`doc` on the cart item, which `itemDoc` honours before the section's pick, so e.g. «Виниры» can go to the
-  orthopedist while the rest of «Эстетика» stays with the therapist) or takes out a booked one. In all three lists
+  speciality grouped by section (`docServices`). A chip adds the service with that doctor
+  (`doc` on the cart item, which `itemDoc` honours before the section's pick) or takes out a booked one. In all three lists
   (Services' step 3 and the booking form; the corner list only sums the booking up since 2026-11-23, user: «просто как
   суммирует», `visitsHTML({ full: true, summary: true })`; a doctor with services has no ✕ of their own there,
   each service has its own — a doctor without services has one since 2026-11-24, or they could not be taken out there
@@ -814,11 +806,10 @@ check the lead text in `index.html`.
 - Section: no tabs (the user wants one list: doctors, then nurses, then administrators), 4 per page (2 pages) with arrows and dots; phone (≤ 640 px) one scroll-snap row with a square photo (a 3:4 one made the card 572 px, too tall for a small screen) and one dot per person under it that follows the swipe (`swipeIndex`, `syncDots`; a dot scrolls to that card), since 2026-11-22. Every
   doctor (not the nurses or administrators) has "Записаться", which also adds that doctor to the booking.
 - No "любой свободный врач" option in Services (removed on the user's request, 2026-11-17): a section's doctor is
-  always named. Opening a section or ticking a consultation selects the doctor of
-  the first role in `roles` (`autoDoc`; so the order of `roles` sets the default, e.g. aesthetics →
-  therapist); the visitor can switch to another one shown, but not unselect.
-- Doctor choice: in the services panel (step 2, doctors of `cats[].roles`; in diagnostics, of the
-  ticked consultation), in the helper (`recommend[symptom].roles`), and the tiles of the booking form.
+  always named. Opening a section selects the doctor of
+  the first role in `roles` (`autoDoc`; so the order of `roles` sets the default); the visitor can switch to another
+  one shown, but not unselect.
+- Doctor choice: in the services panel (step 2, doctors of `cats[].roles`), in the helper (`recommend[symptom].roles`), and the tiles of the booking form.
   Every section has its own doctor — see "Booking by doctor". Categories whose role has nobody say "Врача
   подберём при записи".
 
@@ -877,8 +868,8 @@ light Mint street map fills the whole card — an inline SVG in `index.html` (bl
 White, a Yellow main street, a dotted Orange route whose dashes run towards the pin, a pulsing Orange pin). It is
 cropped from the left (`xMaxYMid slice`) so the pin and the route stay in view on narrow screens. The whole map
 links to Google Maps; the «Открыть в Google Картах» pill on it is White with Navy text and turns Orange on hover.
-Over its left part sits a white card: «Адрес», «ул. Липовая 18, офис 4», «г. Брест», rows with icon circles (the
-entrance, the two phones), and «Построить маршрут» (Yellow, Google Maps directions to the address) and «Записаться
+Over its left part sits a white card: «Адрес», «ул. Воровского 27, офис 150», «г. Брест», a row with an icon circle (the
+two phones; an invented entrance row went with the invented address, 2026-12-05), and «Построить маршрут» (Yellow, Google Maps directions to the address) and «Записаться
 на приём». Under 760 px the map is a 260 px band above the card.
 The map link's accessible name starts with its visible text, «Открыть в Google Картах — клиника на карте» (2026-11-22,
 Lighthouse: voice control finds a link by what it shows).
@@ -943,7 +934,7 @@ a white card, label on the left, «Отправить заявку» at the bott
   not chosen is a tile (photo above the name, cropped from the top so the head is whole, «+ Выбрать»; a row on
   phones), a chosen one is their card in the same place (`visitHTML`: services, «Услуги врача», ✕ back to the tile),
   outlined in Yellow (2 px, as the chosen doctor in Services' step 2; user, 2026-11-23: «обведём выбранного врача»).
-  Diagnostics without a doctor follows as a card of its own. With nothing chosen a line says the administrator will
+  With nothing chosen a line says the administrator will
   help. Before: a separate row of four tiles that toggled. «Любой врач» was dropped on 2026-11-20 with the move to
   several doctors: with none chosen the administrator picks.
 - «Контакты» (name, phone). Services' step 3 and this form are one booking: doctors and services

@@ -62,10 +62,6 @@
   const SPY = [['top', 'top'], ['calm', 'calm'], ['finder', 'calm'], ['services', 'services'], ['doctors', 'doctors'], ['clinics', 'clinics'], ['faq', 'clinics'], ['book', 'clinics']];
   const SVC_LIMIT = 6;
   const DOCS_PER_PAGE = 4;
-  const CONSULT = 'Консультация специалистов';
-  const CONSULT_SUBS = [['Терапевт', 'Консультация терапевта'], ['Ортопед', 'Консультация ортопеда'], ['Хирург', 'Консультация хирурга'], ['Ортодонт', 'Консультация ортодонта']];
-  const CONSULT_ROLE = { 'Консультация терапевта': 'ther', 'Консультация ортопеда': 'orth', 'Консультация хирурга': 'surg', 'Консультация ортодонта': 'ortd' };
-  const isConsult = (n) => !!CONSULT_ROLE[n];
   const ROLE_NAME = { ther: 'терапевт', orth: 'ортопед', surg: 'хирург', ortd: 'ортодонт' };
   const BOOKABLE = ['ther', 'orth', 'surg', 'ortd'];
 
@@ -83,25 +79,10 @@
   function set(patch) {
     Object.assign(state, patch);
     if (bookEmpty()) state.bkOpen = false;
-    // diagnostics' doctor follows the ticked consultations: once theirs is gone (a ✕, «Сбросить всё») so is the doctor
-    const dp = state.picks.diag && docById(state.picks.diag);
-    if (dp) {
-      const roles = catRoles(catById('diag'), state.cart);
-      if (!roles.includes(dp.role)) {
-        const pick = autoDoc(roles);
-        state.picks = { ...state.picks, diag: pick };
-        // a doctor booked alone from diagnostics («К записи» with nothing ticked, toBooking) goes with it
-        state.extra = state.extra.filter((x) => x.cid !== 'diag' || x.id === pick);
-      }
-    }
     render();
   }
 
-  // a service is one per booking, whichever section it was ticked in («Консультация терапевта» is both in
-  // treatment and, as a consultation, in diagnostics)
   const inCart = (n) => state.cart.some((x) => x.n === n);
-  // a row's box is ticked: for «Консультация специалистов», when any of its specialists is chosen
-  const isTicked = (n) => (n === CONSULT ? CONSULT_SUBS.some(([, cn]) => inCart(cn)) : inCart(n));
   const catById = (id) => D.cats.find((c) => c.id === id);
   const currentSymptom = () => D.symptoms.find((x) => x.id === state.symptom) || null;
   // doctors are picked by id: names are empty until the clinic sends them, so the speciality stands in
@@ -110,37 +91,27 @@
   const docTitle = (d) => d.name || d.spec;
   // photo if there is one, else initials, else a silhouette; the box around it crops it (object-fit)
   const docAvatar = (d, size) => (d.photo ? `<img class="av-img" src="assets/img/doctors/${d.photo}.webp" alt="" loading="lazy">` : d.name ? initials(d.name) : person(size));
-  // who sees patients in a category; in diagnostics, whoever does the ticked consultations (also one ticked in
-  // treatment: it shows ticked there too)
-  const catRoles = (cat, cart) => (cat.id === 'diag' ? cart.filter((x) => CONSULT_ROLE[x.n]).map((x) => CONSULT_ROLE[x.n]) : cat.roles);
   // the doctor picked automatically: the first one found, in the order of the roles
   const autoDoc = (roles) => { for (const r of roles) { const d = D.doctors.find((x) => x.role === r); if (d) return d.id; } return null; };
   // the section's doctor: kept once chosen, else the automatic one
-  const withPick = (cid, cart) => ({ ...state.picks, [cid]: state.picks[cid] || autoDoc(catRoles(catById(cid), cart || state.cart)) });
+  const withPick = (cid) => ({ ...state.picks, [cid]: state.picks[cid] || autoDoc(catById(cid).roles) });
 
   /* ---------- the booking: every section has its own doctor ---------- */
-  // a ticked service goes to its section's doctor; diagnostics without a consultation to nobody, and each
-  // consultation to a doctor of its speciality (the section's chosen one if they are)
+  // a ticked service goes to its section's doctor
   function itemDoc(x) {
     // a service added from a doctor's own list in the booking stays with that doctor
     if (x.doc && docById(x.doc)) return x.doc;
-    if (x.cid === 'diag') {
-      if (!isConsult(x.n)) return null;
-      const role = CONSULT_ROLE[x.n];
-      const p = docById(state.picks.diag);
-      return p && p.role === role ? p.id : autoDoc([role]);
-    }
-    return state.picks[x.cid] || autoDoc(catRoles(catById(x.cid), state.cart));
+    return state.picks[x.cid] || autoDoc(catById(x.cid).roles);
   }
   // the booking by doctor: each doctor with their services, doctors without services too, in the team's order (the
-  // order of the doctor tiles), so a card never jumps when a service is added; diagnostics last
+  // order of the doctor tiles), so a card never jumps when a service is added
   function visits() {
     const map = new Map();
     const at = (id) => { if (!map.has(id)) map.set(id, []); return map.get(id); };
-    state.cart.forEach((x) => at(itemDoc(x) || '').push(x));
+    state.cart.forEach((x) => at(itemDoc(x)).push(x));
     state.extra.forEach((e) => at(e.id));
-    const rank = (id) => (id ? D.doctors.findIndex((d) => d.id === id) : D.doctors.length);
-    return Array.from(map, ([id, items]) => ({ id, doc: id ? docById(id) : null, items })).sort((a, b) => rank(a.id) - rank(b.id));
+    const rank = (id) => D.doctors.findIndex((d) => d.id === id);
+    return Array.from(map, ([id, items]) => ({ id, doc: docById(id), items })).sort((a, b) => rank(a.id) - rank(b.id));
   }
   const bookEmpty = () => !state.cart.length && !state.extra.length;
   const bookCount = () => visits().reduce((s, v) => s + (v.items.length || 1), 0);
@@ -150,8 +121,8 @@
     const rest = state.extra.filter((e) => !(cid && e.cid === cid && e.id !== id));
     return rest.some((e) => e.id === id) ? rest : rest.concat([{ id, cid: cid || null }]);
   }
-  // a doctor out of the booking, with their services ('' is the diagnostics group)
-  const dropDoc = (id) => set({ cart: state.cart.filter((x) => (itemDoc(x) || '') !== id), extra: state.extra.filter((e) => e.id !== id), notes: state.notes.filter((x) => x.id !== id) });
+  // a doctor out of the booking, with their services
+  const dropDoc = (id) => set({ cart: state.cart.filter((x) => itemDoc(x) !== id), extra: state.extra.filter((e) => e.id !== id), notes: state.notes.filter((x) => x.id !== id) });
   const notesOf = (id) => state.notes.filter((x) => x.id === id);
   // structure key for mount(): changes whenever the list would
   const visitsKey = () => visits().map((v) => v.id + ':' + v.items.map((x) => x.cid + '/' + x.n).join(',') + ':' + notesOf(v.id).map((x) => x.text).join(',')).join('|') + '#' + (state.addFor || '') + '#' + state.svcsAll.join();
@@ -160,11 +131,10 @@
   // o.full: every service in full, names wrapping (Services' step 3, the corner list); o.summary: no «Услуги врача»
   // (the corner list only sums the booking up); the booking form's cards pass neither (two services, «+N», «…»)
   function visitsHTML(o) { return `<ul class="visits">${visits().map((v) => visitHTML(v, o)).join('')}</ul>`; }
-  // one doctor's group (or diagnostics', id ''), and right after it that doctor's services list when open
+  // one doctor's group, and right after it that doctor's services list when open
   function visitHTML(v, o = {}) {
     const d = v.doc;
-    const who = d ? `<span class="av">${docAvatar(d, 20)}</span><span class="visit__who"><span class="visit__name">${esc(glue(docTitle(d)))}</span>${d.name ? `<span class="visit__spec">${esc(d.spec)}</span>` : ''}</span>`
-      : `<span class="av">${icon('i-grid', 18, 2)}</span><span class="visit__who"><span class="visit__name">Диагностика</span><span class="visit__spec">без записи к&nbsp;врачу</span></span>`;
+    const who = `<span class="av">${docAvatar(d, 20)}</span><span class="visit__who"><span class="visit__name">${esc(glue(docTitle(d)))}</span>${d.name ? `<span class="visit__spec">${esc(d.spec)}</span>` : ''}</span>`;
     const notes = notesOf(v.id).map((x) => `<p class="visit__note"><span class="visit__note-t"><b>Повод:</b> ${esc(glue(x.text))}</span><button type="button" class="visit__x" data-act="note-remove" data-id="${v.id}" data-text="${esc(x.text)}" aria-label="Убрать повод: ${esc(x.text)}">${icon('i-close', 12, 2.8)}</button></p>`).join('');
     // two services show; the rest behind a round «+N» with a down arrow at the end of the row (an up arrow folds them
     // again); one line each, a long name cut with «…», whole in its tooltip
@@ -177,14 +147,14 @@
       : notes ? '' : `<p class="visit__none">${glue('Услуги подберёт врач на приёме')}</p>`;
     const open = !o.summary && state.addFor === v.id;
     // the list it opens closes with its own ✕ (pickerHTML); the button stays dark while it is open
-    const more = d && !o.summary && BOOKABLE.includes(d.role) ? `<button type="button" class="visit__more" data-act="visit-add" data-id="${v.id}" data-focus="va:${v.id}" aria-expanded="${open}">${PLUS}Услуги врача</button>` : '';
+    const more = !o.summary && BOOKABLE.includes(d.role) ? `<button type="button" class="visit__more" data-act="visit-add" data-id="${v.id}" data-focus="va:${v.id}" aria-expanded="${open}">${PLUS}Услуги врача</button>` : '';
     // the open doctor's services come right after the card (in a one-column list that is under it; the booking
     // form's grid moves them under all the cards, style.css), with a caret pointing at the card (placeCarets)
     // the corner summary has no doctor's ✕ while there are services: each service has its own (user, 2026-11-23); a
     // doctor without services gets one, or they couldn't be taken out there (user, 2026-11-24)
     const drop = !o.summary || !v.items.length;
-    return `<li class="visit${open ? ' is-picking' : ''}" data-id="${v.id}"><div class="visit__head">${who}${drop ? `<button type="button" class="visit__drop" data-act="visit-remove" data-id="${v.id}" data-focus="slot:${v.id}" aria-label="Убрать из записи: ${esc(d ? docTitle(d) : 'диагностика')}">${icon('i-close', 16, 2.4)}</button>` : ''}</div>${notes}${svcs}${more}</li>${
-      open && d ? `<li class="vpick-li">${pickerHTML(d)}</li>` : ''}`;
+    return `<li class="visit${open ? ' is-picking' : ''}" data-id="${v.id}"><div class="visit__head">${who}${drop ? `<button type="button" class="visit__drop" data-act="visit-remove" data-id="${v.id}" data-focus="slot:${v.id}" aria-label="Убрать из записи: ${esc(docTitle(d))}">${icon('i-close', 16, 2.4)}</button>` : ''}</div>${notes}${svcs}${more}</li>${
+      open ? `<li class="vpick-li">${pickerHTML(d)}</li>` : ''}`;
   }
   const SVCS_SHOWN = 2;
   // true for the render right after a doctor's services list was opened (render() clears it)
@@ -200,14 +170,8 @@
       p.style.setProperty('--caret-x', Math.max(28, Math.min(r.width - 28, c.left + c.width / 2 - r.left)) + 'px');
     });
   }
-  // the services a doctor does: the sections of their speciality, plus their own consultation (diagnostics lists only
-  // «Консультация специалистов», so there each speciality's consultation is offered by its name)
-  function docServices(d) {
-    const groups = D.cats.filter((c) => c.roles.includes(d.role)).map((c) => ({ cat: c, items: c.items.filter((n) => n !== CONSULT) }));
-    const cn = Object.keys(CONSULT_ROLE).find((n) => CONSULT_ROLE[n] === d.role);
-    if (cn && !groups.some((g) => g.items.includes(cn))) groups.unshift({ cat: catById('diag'), items: [cn] });
-    return groups;
-  }
+  // the services a doctor does: the sections of their speciality
+  const docServices = (d) => D.cats.filter((c) => c.roles.includes(d.role)).map((c) => ({ cat: c, items: c.items }));
   // «Услуги врача» on a doctor's card opens that doctor's services under the list: a chip adds one to the booking
   // with that doctor (`doc` on the cart item), or takes it out if it is booked already
   function pickerHTML(d) {
@@ -582,8 +546,6 @@
   }
 
   function svcRowHTML(n, k) {
-    const subs = n === CONSULT ? `<div class="svc-subs"><span class="caps">Выберите специалиста</span><div class="svc-subs__chips">${
-      CONSULT_SUBS.map(([label, cn]) => `<button type="button" class="chip svc-subs__chip" aria-pressed="false" data-act="svc-sub" data-sub="${cn}">${label}</button>`).join('')}</div></div>` : '';
     const m = D.serviceMore[n];
     const more = m ? `<button type="button" class="more-btn" data-act="svc-more" aria-expanded="false"><span></span>${icon('i-chev', 14, 2.6)}</button>
       <div class="drawer drawer--more"><div><div class="svc-more">
@@ -598,14 +560,13 @@
         <button type="button" class="svc-row__check" data-act="svc-check" aria-pressed="false" data-focus="chk:${esc(n)}"><span class="box box--lg">${icon('i-check', 14, 3.2)}</span></button>
         <button type="button" class="svc-row__toggle" data-act="svc-toggle" aria-expanded="false" data-focus="tgl:${esc(n)}"><span class="svc-row__txt"><span class="svc-row__label"></span>${priceHTML(n, 'svc-row__price')}</span><span class="svc-row__chev">${icon('i-chev-row', 16, 2.4)}</span></button>
       </div>
-      <div class="drawer"><div><div class="svc-row__content">${subs}<p class="svc-row__desc">${esc(glue(D.serviceText[n] || 'Подробности расскажет врач на консультации.'))}</p>${more}</div></div></div>
+      <div class="drawer"><div><div class="svc-row__content"><p class="svc-row__desc">${esc(glue(D.serviceText[n] || 'Подробности расскажет врач на консультации.'))}</p>${more}</div></div></div>
     </div>`;
   }
 
   function syncSvcRow(row) {
     const n = row.dataset.svc;
-    const subSel = n === CONSULT ? CONSULT_SUBS.filter(([, cn]) => inCart(cn)) : [];
-    const sel = n === CONSULT ? subSel.length > 0 : inCart(n);
+    const sel = inCart(n);
     const open = state.svcOpen === n;
     const moreOpen = open && state.svcMore === n;
     row.classList.toggle('is-sel', sel);
@@ -617,7 +578,6 @@
     toggle.setAttribute('aria-expanded', open);
     $('.svc-row__label', row).textContent = glue(n);
     row.lastElementChild.classList.toggle('is-open', open);
-    $$('.svc-subs__chip', row).forEach((b) => b.setAttribute('aria-pressed', inCart(b.dataset.sub)));
     const moreBtn = $('.more-btn', row);
     if (moreBtn) {
       moreBtn.setAttribute('aria-expanded', moreOpen);
@@ -843,8 +803,7 @@
 
   function renderBooking() {
     // one row, a slot per doctor in the team's order: a tile to choose them, which becomes their card (services,
-    // «Услуги врача», ✕) in the same place once chosen, so a chosen doctor isn't shown twice; diagnostics without a
-    // doctor follows as a card of its own
+    // «Услуги врача», ✕) in the same place once chosen, so a chosen doctor isn't shown twice
     const svcsBox = $('#book-svcs');
     // phones: the doctors as one row of round photos (speciality, surname) above the chosen ones' cards; the tiles
     // in the slots are hidden there (style.css). A tap chooses a doctor or takes them out again. Built once and
@@ -865,7 +824,7 @@
     const slots = D.doctors.filter((d) => BOOKABLE.includes(d.role)).map((d) => {
       const v = vs.find((x) => x.id === d.id);
       return v ? visitHTML(v) : `<li class="visit-slot"><button type="button" class="book-doc" data-act="book-pick" data-id="${d.id}" data-focus="slot:${d.id}"><span class="av">${docAvatar(d, 20)}</span><span class="book-doc__text"><span class="book-doc__name">${esc(glue(docTitle(d)))}</span><span class="book-doc__sub">${esc(d.spec)}</span></span><span class="book-doc__add">${PLUS}Выбрать</span></button></li>`;
-    }).join('') + vs.filter((v) => !v.doc || !BOOKABLE.includes(v.doc.role)).map(visitHTML).join('');
+    }).join('') + vs.filter((v) => !BOOKABLE.includes(v.doc.role)).map(visitHTML).join('');
     $$('.book-pick__doc', picksBox).forEach((b) => b.setAttribute('aria-pressed', vs.some((x) => x.id === b.dataset.id)));
     const rebuilt = mount(slotsBox, visitsKey() + '#slots', () => `<ul class="visits book__slots">${slots}</ul>${bookEmpty()
       ? `<p class="book__empty">${glue('Можно не выбирать — администратор поможет подобрать по телефону.')}</p><button type="button" class="add-svc" data-act="add-svc">${PLUS}Добавить услугу</button>`
@@ -1083,11 +1042,10 @@
   }
   // «К записи»: Services has no booking step of its own (user, 2026-11-23: one booking for the page) — the choice is
   // already in the booking form, which the page glides to. A doctor picked with none of the section's services
-  // ticked is booked alone (not when diagnostics needs no doctor)
+  // ticked is booked alone
   function toBooking() {
     const c = state.cat, id = state.picks[c];
-    const noDoc = c === 'diag' && !catRoles(catById(c), state.cart).length;
-    if (id && !noDoc && !state.sent && !state.cart.some((x) => x.cid === c && itemDoc(x))) set({ extra: withDoc(id, c) });
+    if (id && !state.sent && !state.cart.some((x) => x.cid === c && itemDoc(x))) set({ extra: withDoc(id, c) });
     scrollToId('book');
   }
   const actions = {
@@ -1147,24 +1105,7 @@
       if (!state.barOpen && shift > 1) glideTo(window.scrollY + shift, 400);
       set({ barOpen: !state.barOpen });
     },
-    'svc-check': (t) => {
-      const n = t.closest('.svc-row').dataset.svc;
-      if (n !== CONSULT) { toggleCart(n, catById(state.cat)); return; }
-      // a consultation needs a specialist: open the row to pick one, or clear the chosen ones (wherever ticked)
-      if (CONSULT_SUBS.some(([, cn]) => inCart(cn))) set({ cart: state.cart.filter((x) => !isConsult(x.n)), picks: { ...state.picks, [state.cat]: null } });
-      else set({ svcOpen: n });
-    },
-    // diagnostics: one consultation at a time here (one ticked in another section stays); pressing a chosen one
-    // takes it out, wherever it was ticked; the specialist becomes the section's doctor
-    'svc-sub': (t) => {
-      const cn = t.dataset.sub;
-      const cat = catById(state.cat);
-      const adding = !inCart(cn);
-      // adding replaces this section's consultation; pressing a chosen one takes out only that one
-      const cart = adding ? state.cart.filter((x) => !(isConsult(x.n) && x.cid === cat.id)).concat([{ n: cn, cat: cat.name, cid: cat.id }])
-        : state.cart.filter((x) => x.n !== cn);
-      set({ cart, picks: { ...state.picks, [cat.id]: autoDoc(adding ? [CONSULT_ROLE[cn]] : catRoles(cat, cart)) } });
-    },
+    'svc-check': (t) => toggleCart(t.closest('.svc-row').dataset.svc, catById(state.cat)),
     'svc-toggle': (t) => { const n = t.closest('.svc-row').dataset.svc; set({ svcOpen: state.svcOpen === n ? null : n }); },
     'svc-more': (t) => { const n = t.closest('.svc-row').dataset.svc; set({ svcMore: state.svcMore === n ? null : n }); },
     'svc-all': (t) => {
@@ -1202,7 +1143,7 @@
     'book-again': () => {
       form.reset();
       const cat = catById(state.cat);
-      glideBook(() => set({ sent: false, cart: [], extra: [], notes: [], svcOpen: null, picks: cat ? { [cat.id]: autoDoc(catRoles(cat, [])) } : {} }));
+      glideBook(() => set({ sent: false, cart: [], extra: [], notes: [], svcOpen: null, picks: cat ? { [cat.id]: autoDoc(cat.roles) } : {} }));
       form.elements.name.focus();
     },
 
@@ -1281,8 +1222,8 @@
     if (state.sent && NEW_BOOKING.includes(act)) {
       // the sent booking's ticks still show: unticking one of them only clears it (an emptied booking), it doesn't
       // start a new one with that very service
-      const unticking = act === 'svc-check' ? isTicked(t.closest('.svc-row').dataset.svc)
-        : act === 'svc-sub' ? inCart(t.dataset.sub) : act === 'book-pick' && inBooking(t.dataset.id);
+      const unticking = act === 'svc-check' ? inCart(t.closest('.svc-row').dataset.svc)
+        : act === 'book-pick' && inBooking(t.dataset.id);
       Object.assign(state, { sent: false, cart: [], extra: [], notes: [] });
       if (unticking) { set({}); return; }
     }
@@ -1323,7 +1264,7 @@
     const end = performance.now() + 500;
     (function loop() { if (performance.now() < end && a.isConnected) { fix(); requestAnimationFrame(loop); } })();
   }
-  const NEW_BOOKING = ['svc-check', 'svc-sub', 'book-pick', 'book-doc', 'helper-book'];
+  const NEW_BOOKING = ['svc-check', 'book-pick', 'book-doc', 'helper-book'];
   const REMOVE = ['cart-remove', 'visit-remove', 'note-remove'];
   // in-page links glide instead of jumping (registered after the actions, which may have handled the click);
   // the skip link keeps its jump, it has to move the focus
