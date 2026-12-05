@@ -407,7 +407,8 @@ a, button, summary, label { -webkit-tap-highlight-color: transparent; }
   .hero__facts { display: flex; gap: 12px; margin: -18px 0 0; padding: 18px var(--gutter) 4px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 var(--gutter); overscroll-behavior-x: contain; scrollbar-width: none; }
   .hero__facts::-webkit-scrollbar { display: none; }
   /* the middle card stops centred, the first and last at the gutters (user, 2026-11-23: «по центру, ровненько») */
-  .fact { flex: 0 0 82%; scroll-snap-align: center; padding: 20px; }
+  /* 88 %: the braces card fits its text in two lines at 390 (82 % took three; user, 2026-12-05), the next card still peeks in */
+  .fact { flex: 0 0 88%; scroll-snap-align: center; padding: 20px; }
   .fact:first-child { scroll-snap-align: start; }
   .fact:last-child { scroll-snap-align: end; }
   /* the row clips what sticks out of it, so a hover shadow would end in a hard line under the cards */
